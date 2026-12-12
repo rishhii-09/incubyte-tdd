@@ -3,7 +3,7 @@ import { rmSync } from "node:fs";
 import { hash } from "bcryptjs";
 import { tmpdir } from "node:os";
 import { relative, resolve, sep } from "node:path";
-import { PrismaClient } from "@prisma/client";
+import type { PrismaClient } from "@prisma/client";
 import request from "supertest";
 
 const backendDirectory = resolve(__dirname, "..");
@@ -12,14 +12,11 @@ const databaseUrl = `file:${relative(
   resolve(backendDirectory, "prisma"),
   databasePath
 ).split(sep).join("/")}`;
-const prisma = new PrismaClient({
-  datasources: { db: { url: databaseUrl } }
-});
-
 process.env.DATABASE_URL = databaseUrl;
 
 type App = typeof import("../src/app").default;
 let app: App;
+let prisma: PrismaClient;
 let adminToken: string;
 
 const daysFromNow = (days: number): Date => {
@@ -58,9 +55,11 @@ beforeAll(async () => {
     }
   );
   ({ default: app } = await import("../src/app"));
+  ({ prisma } = await import("../src/repositories/prisma"));
 });
 
 beforeEach(async () => {
+  await prisma.$connect();
   await prisma.booking.deleteMany();
   await prisma.event.deleteMany();
   await prisma.user.deleteMany();
