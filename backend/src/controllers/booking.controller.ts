@@ -2,15 +2,15 @@ import type { RequestHandler } from "express";
 import { getAuthenticatedUser } from "../middleware/auth.middleware";
 import { bookingService } from "../services/booking.service";
 import { eventIdSchema } from "../validators/event.validators";
-import {
-  addSeatsSchema,
-  bookingIdSchema,
-  bookingTicketsSchema
+import { bookingIdSchema } from "../validators/booking.validators";
+import type {
+  AddSeatsInput,
+  BookingTicketsInput
 } from "../validators/booking.validators";
 
 export const bookEvent: RequestHandler = async (request, response) => {
   const { id: eventId } = eventIdSchema.parse(request.params);
-  const { tickets } = bookingTicketsSchema.parse(request.body);
+  const { tickets } = request.body as BookingTicketsInput;
   const user = getAuthenticatedUser(request);
   const booking = await bookingService.bookEvent(eventId, user.id, tickets);
   response.status(201).json(booking);
@@ -31,8 +31,7 @@ export const cancelBooking: RequestHandler = async (request, response) => {
 
 export const addEventSeats: RequestHandler = async (request, response) => {
   const { id: eventId } = eventIdSchema.parse(request.params);
-  const { seats } = addSeatsSchema.parse(request.body);
-  const user = getAuthenticatedUser(request);
+  const { seats } = request.body as AddSeatsInput;
   const event = await bookingService.addSeats(eventId, seats);
   response.status(200).json(event);
 };

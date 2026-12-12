@@ -4,7 +4,7 @@ import { AppError } from "../errors/app-error";
 import { verifyAccessToken } from "../services/auth.service";
 import type { AuthTokenPayload } from "../services/auth.service";
 
-export const authenticate: RequestHandler = (request, response, next) => {
+export const authenticate: RequestHandler = (request, _response, next) => {
   const authorization = request.header("authorization");
   const match = authorization?.match(/^Bearer\s+(.+)$/i);
 

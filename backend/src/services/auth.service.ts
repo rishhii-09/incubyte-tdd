@@ -1,7 +1,7 @@
-import { Prisma } from "@prisma/client";
 import { compare, hash } from "bcryptjs";
 import jwt, { JsonWebTokenError } from "jsonwebtoken";
 import { AppError } from "../errors/app-error";
+import { mapPrismaError } from "../errors/prisma-error";
 import { userRepository } from "../repositories/user.repository";
 import type { LoginInput, RegisterInput } from "../validators/auth.validators";
 
@@ -55,13 +55,12 @@ export const authService = {
         role: "USER"
       });
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2002"
-      ) {
-        throw new AppError(409, "An account with this email already exists");
-      }
-      throw error;
+      throw mapPrismaError(error, {
+        P2002: {
+          statusCode: 409,
+          message: "An account with this email already exists"
+        }
+      });
     }
 
     const publicUser = toPublicUser(user);

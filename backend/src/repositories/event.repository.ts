@@ -17,10 +17,6 @@ export const eventRepository = {
     return prisma.event.create({ data });
   },
 
-  findById(id: string): Promise<Event | null> {
-    return prisma.event.findUnique({ where: { id } });
-  },
-
   listUpcoming(): Promise<Event[]> {
     return prisma.event.findMany({
       where: { dateTime: { gte: new Date() } },

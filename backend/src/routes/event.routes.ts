@@ -8,21 +8,17 @@ import {
 } from "../controllers/event.controller";
 import { asyncHandler } from "../middleware/async-handler";
 import { authenticate, requireAdmin } from "../middleware/auth.middleware";
-import { validateBody, validateQuery } from "../middleware/validate-request";
+import { validateBody } from "../middleware/validate-request";
 import {
   addEventSeats,
   bookEvent
 } from "../controllers/booking.controller";
 import { addSeatsSchema, bookingTicketsSchema } from "../validators/booking.validators";
-import { eventSchema, eventSearchSchema } from "../validators/event.validators";
+import { eventSchema } from "../validators/event.validators";
 
 export const eventRouter = Router();
 
-eventRouter.get(
-  "/search",
-  validateQuery(eventSearchSchema),
-  asyncHandler(searchEvents)
-);
+eventRouter.get("/search", asyncHandler(searchEvents));
 eventRouter.get("/", asyncHandler(listUpcomingEvents));
 eventRouter.post(
   "/:id/book",
