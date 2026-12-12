@@ -1,0 +1,224 @@
+import {
+  CalendarDays,
+  CircleHelp,
+  LoaderCircle,
+  MapPin,
+  TicketCheck,
+  X
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { ApiError } from "../api/apiClient";
+import { bookingsApi } from "../api/bookings";
+import type { BookingRecord } from "../api/types";
+import { Notice } from "../components/Notice";
+
+const money = (amount: number) =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 2
+  }).format(amount);
+
+const dateLabel = (value: string) =>
+  new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  }).format(new Date(value));
+
+export function MyBookingsPage() {
+  const [bookings, setBookings] = useState<BookingRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [now, setNow] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    bookingsApi
+      .listMine()
+      .then((results) => {
+        if (!active) return;
+        setBookings(results);
+        setNow(Date.now());
+        setError("");
+      })
+      .catch((requestError: unknown) => {
+        if (active) {
+          setError(
+            requestError instanceof Error
+              ? requestError.message
+              : "Your passes could not be loaded."
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const cancelPass = async (booking: BookingRecord) => {
+    if (!window.confirm(`Cancel your pass for ${booking.event?.name ?? "this event"}?`)) {
+      return;
+    }
+    setCancellingId(booking.id);
+    setError("");
+    setSuccess("");
+    try {
+      const updated = await bookingsApi.cancel(booking.id);
+      setBookings((current) =>
+        current.map((item) =>
+          item.id === updated.id ? { ...item, ...updated } : item
+        )
+      );
+      setSuccess("Your pass was cancelled. The seats have been returned to the event.");
+    } catch (requestError) {
+      setError(
+        requestError instanceof ApiError
+          ? requestError.message
+          : "This pass could not be cancelled."
+      );
+    } finally {
+      setCancellingId(null);
+    }
+  };
+
+  const confirmedCount = bookings.filter((booking) => booking.status === "CONFIRMED").length;
+
+  return (
+    <div className="space-y-7">
+      <header className="flex flex-col justify-between gap-5 border-b border-stone-200 pb-6 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-700">
+            YOUR COLLECTION
+          </p>
+          <h1 className="mt-2 font-display text-4xl tracking-tight text-zinc-900">
+            My Passes
+          </h1>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-zinc-500">
+            Every plan you made, saved in one place. Keep your confirmed passes close.
+          </p>
+        </div>
+        <div className="flex items-center gap-3 self-start rounded-xl border border-stone-200 bg-white px-4 py-3 sm:self-auto">
+          <span className="grid size-9 place-items-center rounded-full bg-amber-50 text-amber-700">
+            <TicketCheck aria-hidden="true" className="size-4" />
+          </span>
+          <div>
+            <p className="font-display text-xl leading-none text-zinc-900">{confirmedCount}</p>
+            <p className="mt-1 text-[10px] uppercase tracking-wider text-zinc-400">active passes</p>
+          </div>
+        </div>
+      </header>
+
+      {error && <Notice kind="error">{error}</Notice>}
+      {success && <Notice kind="success">{success}</Notice>}
+
+      {loading ? (
+        <div className="grid min-h-56 place-items-center rounded-xl border border-stone-200 bg-white">
+          <LoaderCircle aria-label="Loading passes" className="size-7 animate-spin text-amber-600" />
+        </div>
+      ) : bookings.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-stone-300 bg-white px-6 py-16 text-center">
+          <CircleHelp className="mx-auto size-9 text-stone-300" />
+          <h2 className="mt-4 font-display text-2xl text-zinc-900">Your next story is out there.</h2>
+          <p className="mt-2 text-sm text-zinc-500">Confirmed bookings will appear here.</p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {bookings.map((booking) => {
+            const event = booking.event;
+            const canCancel =
+              booking.status === "CONFIRMED" &&
+              Boolean(event && new Date(event.dateTime).getTime() > now);
+            return (
+              <article
+                key={booking.id}
+                className="grid overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm sm:grid-cols-[minmax(0,1fr)_210px]"
+              >
+                <div className="flex gap-4 p-5 sm:gap-6 sm:p-6">
+                  <div className="hidden w-12 shrink-0 flex-col items-center justify-center rounded-lg bg-stone-100 sm:flex">
+                    <TicketCheck aria-hidden="true" className="size-5 text-amber-700" />
+                    <span className="mt-1 text-[8px] font-bold uppercase tracking-widest text-zinc-400">
+                      PASS
+                    </span>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider ${
+                        booking.status === "CONFIRMED"
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-stone-100 text-zinc-500"
+                      }`}>
+                        {booking.status}
+                      </span>
+                      <span className="text-[10px] text-zinc-400">#{booking.id.slice(-8)}</span>
+                    </div>
+                    <h2 className="mt-2 truncate font-display text-2xl leading-tight text-zinc-900">
+                      {event?.name ?? "Event pass"}
+                    </h2>
+                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-zinc-500">
+                      {event && (
+                        <>
+                          <span className="inline-flex items-center gap-1.5">
+                            <MapPin aria-hidden="true" className="size-3.5 text-amber-700" />
+                            {event.venue}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <CalendarDays aria-hidden="true" className="size-3.5 text-amber-700" />
+                            {dateLabel(event.dateTime)}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    <p className="mt-3 text-xs text-zinc-500">
+                      {booking.tickets} {booking.tickets === 1 ? "ticket" : "tickets"}
+                      <span className="mx-2 text-stone-300">·</span>
+                      Booked {dateLabel(booking.bookedAt)}
+                    </p>
+                  </div>
+                </div>
+                <div className="relative flex items-center justify-between border-t border-dashed border-stone-300 bg-stone-50/70 px-5 py-4 sm:flex-col sm:items-start sm:justify-center sm:border-l-2 sm:border-t-0 sm:px-6">
+                  <span className="ticket-notch absolute left-0 top-0 hidden h-full border-l-2 border-dashed border-stone-300 sm:block" />
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400">
+                      LOCKED TOTAL
+                    </p>
+                    <p className="mt-1 font-display text-3xl text-zinc-900">
+                      {money(booking.totalPrice)}
+                    </p>
+                  </div>
+                  {canCancel && (
+                    <button
+                      type="button"
+                      disabled={cancellingId === booking.id}
+                      onClick={() => void cancelPass(booking)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50 sm:mt-4"
+                    >
+                      {cancellingId === booking.id ? (
+                        <LoaderCircle className="size-3.5 animate-spin" />
+                      ) : (
+                        <X aria-hidden="true" className="size-3.5" />
+                      )}
+                      Cancel Pass
+                    </button>
+                  )}
+                  {booking.status === "CONFIRMED" && !canCancel && (
+                    <p className="text-[10px] text-zinc-400 sm:mt-3">Event has started</p>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -33,7 +33,7 @@ Set a strong, private `JWT_SECRET` in `.env` before using the API outside local 
 
 | Variable | Purpose | Example / default |
 | --- | --- | --- |
-| `PORT` | Port used by the Express server. | `3000` |
+| `PORT` | Port used by the Express server. | `5000` |
 | `DATABASE_URL` | Prisma SQLite connection URL. The example creates `prisma/dev.db`. | `file:./dev.db` |
 | `JWT_SECRET` | Secret used to sign and verify JWTs. Required outside tests. | Replace the placeholder in `.env.example` with a strong secret. |
 | `JWT_EXPIRES_IN` | Not currently read by the application. Access tokens currently expire after **1 hour**, configured in `src/services/auth.service.ts`. Setting this variable has no effect. | Not supported |
