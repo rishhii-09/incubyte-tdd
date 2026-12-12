@@ -12,7 +12,7 @@ type PublicUser = {
   role: string;
 };
 
-type AuthTokenPayload = {
+export type AuthTokenPayload = {
   id: string;
   role: "USER" | "ADMIN";
 };
