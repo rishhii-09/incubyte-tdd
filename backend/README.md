@@ -38,21 +38,21 @@ Set a strong, private `JWT_SECRET` in `.env` before using the API outside local 
 | `JWT_SECRET` | Secret used to sign and verify JWTs. Required outside tests. | Replace the placeholder in `.env.example` with a strong secret. |
 | `JWT_EXPIRES_IN` | Not currently read by the application. Access tokens currently expire after **1 hour**, configured in `src/services/auth.service.ts`. Setting this variable has no effect. | Not supported |
 
-Create/update the SQLite database from the Prisma migrations, then seed the demo admin:
+Create/update the SQLite database from the Prisma migrations, then seed the demo accounts and events:
 
 ```powershell
 npx prisma migrate dev
-npx prisma db seed
+npm run seed
 ```
 
 ### Seeded login credentials
 
 | Role | Email | Password |
 | --- | --- | --- |
-| ADMIN | `admin@incubyte.com` | `Admin@123` |
-| USER | No demo USER is seeded. | Register through `POST /api/auth/register`. |
+| ADMIN | `admin@stagepass.com` | `Admin@123` |
+| USER | `priya@stagepass.com` | `User@123` |
 
-The seeded password is for local development only. Replace it and use suitable secrets before deploying.
+The seed also creates six upcoming events in the `Tech`, `Music`, `Design`, and `Food` categories, including low-seat and sold-out examples. Seeded passwords are for local development only.
 
 ## NPM scripts
 
@@ -63,9 +63,10 @@ Run these commands from `backend/`.
 | `npm run dev` | Start the development server with `tsx watch`. |
 | `npm run build` | Compile the TypeScript backend into `dist/`. |
 | `npm start` | Start the compiled server; run `npm run build` first. |
-| `npm test` | Run the Jest + Supertest suites (26 tests). |
-| `npm test -- --coverage` | Run all 26 Jest + Supertest tests and generate coverage output. |
-| `npm run prisma:seed` | Run the Prisma seed script. |
+| `npm test` | Run the Jest + Supertest suites (27 tests). |
+| `npm test -- --coverage` | Run all 27 Jest + Supertest tests and generate coverage output. |
+| `npm run seed` | Upsert the demo accounts and events. |
+| `npm run prisma:seed` | Compatibility alias for `npm run seed`. |
 
 ## API reference
 
