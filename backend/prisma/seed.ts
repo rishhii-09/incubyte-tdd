@@ -158,6 +158,10 @@ async function main(): Promise<void> {
       create: { ...eventDetails, totalSeats, seatsAvailable }
     });
   }
+
+  console.info("Demo admin account:");
+  console.info("Email: admin@eventdesk.com");
+  console.info("Password: Admin@123");
 }
 
 main()
