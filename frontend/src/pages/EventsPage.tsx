@@ -18,9 +18,16 @@ import { useAuth } from "../auth/AuthContext";
 import { Notice } from "../components/Notice";
 import { formatINR } from "../utils/currency";
 import { EVENT_CATEGORIES } from "../utils/event-categories";
+import { EVENT_CITIES } from "../utils/event-cities";
+import {
+  saveBookingPaymentDetails,
+  type PaymentMethod
+} from "../utils/booking-payments";
 
 const categories = ["All", ...EVENT_CATEGORIES] as const;
+const cities = ["All Cities", ...EVENT_CITIES] as const;
 type CategoryFilter = (typeof categories)[number];
+type CityFilter = (typeof cities)[number];
 
 const dateLabel = (value: string) =>
   new Intl.DateTimeFormat("en-IN", {
@@ -46,6 +53,7 @@ export function EventsPage() {
   const [events, setEvents] = useState<EventRecord[]>([]);
   const [selectedEvent, setSelectedEvent] = useState<EventRecord | null>(null);
   const [category, setCategory] = useState<CategoryFilter>("All");
+  const [city, setCity] = useState<CityFilter>("All Cities");
   const [search, setSearch] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
@@ -53,6 +61,7 @@ export function EventsPage() {
   const [tickets, setTickets] = useState(1);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
   const [loadError, setLoadError] = useState("");
   const [notice, setNotice] = useState("");
   const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(null);
@@ -95,6 +104,13 @@ export function EventsPage() {
     };
   }, []);
 
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const eventHasStarted = (dateTime: string) => Date.parse(dateTime) <= now;
+
   const filteredEvents = useMemo(() => {
     const phrase = search.trim().toLowerCase();
     const cap = maxPrice === "" ? null : Number(maxPrice);
@@ -107,12 +123,14 @@ export function EventsPage() {
       return (
         matchesPhrase &&
         categoryMatches(event.category, category) &&
+        (city === "All Cities" ||
+          event.venue.toLowerCase().includes(city.toLowerCase())) &&
         (!fromDate || day >= fromDate) &&
         (!toDate || day <= toDate) &&
         (cap === null || event.ticketPrice <= cap)
       );
     });
-  }, [category, events, fromDate, maxPrice, search, toDate]);
+  }, [category, city, events, fromDate, maxPrice, search, toDate]);
 
   const chooseEvent = (event: EventRecord) => {
     setSelectedEvent(event);
@@ -126,7 +144,7 @@ export function EventsPage() {
     setTickets(Math.max(1, Math.min(selectedEvent.seatsAvailable, next)));
   };
 
-  const confirmBooking = async () => {
+  const confirmBooking = async (paymentMethod: PaymentMethod) => {
     if (!selectedEvent) return;
     if (!user) {
       navigate("/login");
@@ -137,7 +155,19 @@ export function EventsPage() {
     setNotice("");
     try {
       const booking = await eventsApi.book(selectedEvent.id, tickets);
-      setConfirmation({ ...booking, event: selectedEvent });
+      let paymentStorageWarning: string | undefined;
+      try {
+        saveBookingPaymentDetails({ bookingId: booking.id, paymentMethod });
+      } catch {
+        paymentStorageWarning =
+          "Booking confirmed, but the payment method could not be saved in this browser.";
+      }
+      setConfirmation({
+        ...booking,
+        event: selectedEvent,
+        paymentMethod,
+        paymentStorageWarning
+      });
       setTickets(1);
       setLoading(true);
       await loadEvents();
@@ -159,9 +189,7 @@ export function EventsPage() {
               The city is your venue
             </p>
             <h1 className="max-w-2xl font-display text-4xl leading-[1.05] tracking-tight text-zinc-900 sm:text-5xl">
-              Find a moment
-              <br />
-              <span className="italic text-amber-700">worth keeping.</span>
+              Find a moment worth keeping.
             </h1>
           </div>
           <p className="max-w-xs text-sm leading-6 text-zinc-500">
@@ -175,15 +203,31 @@ export function EventsPage() {
 
       <section aria-label="Event filters" className="space-y-4">
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-          <div className="relative w-full xl:max-w-sm">
-            <Search aria-hidden="true" className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
-            <input
-              aria-label="Search name or venue"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search events or venues"
-              className="h-11 w-full rounded-lg border border-stone-200 bg-white pl-10 pr-4 text-sm outline-none transition placeholder:text-zinc-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
-            />
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="relative w-full sm:min-w-64 xl:max-w-sm">
+              <Search aria-hidden="true" className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
+              <input
+                aria-label="Search name or venue"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search events or venues"
+                className="h-11 w-full rounded-lg border border-stone-200 bg-white pl-10 pr-4 text-sm outline-none transition placeholder:text-zinc-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+              />
+            </div>
+            <label className="flex items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 text-xs font-semibold text-zinc-600">
+              <MapPin aria-hidden="true" className="size-4 shrink-0 text-emerald-800" />
+              <span className="sr-only">Location / City</span>
+              <select
+                aria-label="Location / City"
+                value={city}
+                onChange={(event) => setCity(event.target.value as CityFilter)}
+                className="h-11 min-w-36 bg-transparent text-sm outline-none"
+              >
+                {cities.map((item) => (
+                  <option key={item} value={item}>{item}</option>
+                ))}
+              </select>
+            </label>
           </div>
           <div className="flex flex-wrap gap-2" aria-label="Event categories">
             {categories.map((item) => (
@@ -324,8 +368,8 @@ export function EventsPage() {
                       {event.seatsAvailable === 0
                         ? "Sold out"
                         : event.seatsAvailable <= 4
-                          ? `Only ${event.seatsAvailable} passes remaining`
-                          : `${event.seatsAvailable} passes remaining`}
+                          ? `Only ${event.seatsAvailable} seats left`
+                          : `${event.seatsAvailable} seats left`}
                     </p>
                   </div>
                 </div>
@@ -339,14 +383,13 @@ export function EventsPage() {
                   </div>
                   <button
                     type="button"
-                    disabled={event.seatsAvailable === 0}
+                    disabled={event.seatsAvailable === 0 || eventHasStarted(event.dateTime)}
                     onClick={() => chooseEvent(event)}
+                    aria-label={`Book ${event.name}`}
                     className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-bold transition sm:mt-4 ${
-                      event.seatsAvailable === 0
+                      event.seatsAvailable === 0 || eventHasStarted(event.dateTime)
                         ? "bg-stone-200 text-zinc-400"
-                        : selectedEvent?.id === event.id
-                          ? "border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
-                          : "bg-[#0F5132] text-white hover:bg-[#0B3B24]"
+                        : "bg-[#0F5132] text-white hover:bg-[#0B3B24]"
                     }`}
                   >
                     {selectedEvent?.id === event.id ? (
@@ -355,10 +398,10 @@ export function EventsPage() {
                       <Ticket aria-hidden="true" className="size-3.5" />
                     )}
                     {event.seatsAvailable === 0
-                      ? "Sold out"
-                      : selectedEvent?.id === event.id
-                        ? "Selected"
-                        : "Select Pass"}
+                      ? "Sold Out"
+                      : eventHasStarted(event.dateTime)
+                        ? "Started"
+                        : "Book"}
                   </button>
                 </div>
               </article>
@@ -368,12 +411,13 @@ export function EventsPage() {
 
         <CheckoutDrawer
           selectedEvent={selectedEvent}
+          eventStarted={selectedEvent ? eventHasStarted(selectedEvent.dateTime) : false}
           user={user}
           tickets={tickets}
           submitting={submitting}
           confirmation={confirmation}
           onTicketChange={changeTickets}
-          onConfirm={() => void confirmBooking()}
+          onConfirm={(paymentMethod) => void confirmBooking(paymentMethod)}
         />
       </div>
     </div>

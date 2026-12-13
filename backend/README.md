@@ -53,8 +53,8 @@ npm run seed
 
 | Role | Email | Password |
 | --- | --- | --- |
-| ADMIN | `admin@stagepass.com` | `Admin@123` |
-| USER | `priya@stagepass.com` | `User@123` |
+| ADMIN | `admin@eventdesk.com` | `Admin@123` |
+| USER | `priya@eventdesk.com` | `User@123` |
 
 The seed also creates ten upcoming Indian events in the `Tech`, `Music`, `Design`, and `Food` categories, including low-seat and sold-out examples. Seeded passwords are for local development only.
 

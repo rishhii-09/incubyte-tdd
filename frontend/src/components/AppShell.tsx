@@ -6,9 +6,10 @@ import {
   Settings,
   TicketCheck,
   UserPlus,
+  UserRound,
   UsersRound
 } from "lucide-react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 
 const linkStyle = ({ isActive }: { isActive: boolean }) =>
@@ -56,6 +57,12 @@ export function AppShell() {
             Explore Events
           </NavLink>
           {user && (
+            <NavLink to="/profile" className={linkStyle}>
+              <UserRound aria-hidden="true" className="size-4" />
+              My Profile
+            </NavLink>
+          )}
+          {user && (
             <NavLink to="/my-passes" className={linkStyle}>
               <TicketCheck aria-hidden="true" className="size-4" />
               My Bookings
@@ -85,7 +92,11 @@ export function AppShell() {
         <div className="border-t border-emerald-900/70 p-4">
           {user ? (
             <>
-              <div className="mb-4 flex min-w-0 items-center gap-3 rounded-lg bg-emerald-950/60 p-3">
+              <Link
+                to="/profile"
+                aria-label="View My Profile"
+                className="mb-4 flex min-w-0 items-center gap-3 rounded-lg bg-emerald-950/60 p-3 transition hover:bg-emerald-900/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+              >
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-emerald-800 text-sm font-semibold text-amber-200">
                   {user.name.slice(0, 1).toUpperCase()}
                 </span>
@@ -100,7 +111,7 @@ export function AppShell() {
                     {user.role}
                   </span>
                 </div>
-              </div>
+              </Link>
               <button
                 type="button"
                 onClick={handleSignOut}
@@ -157,6 +168,11 @@ export function AppShell() {
             <NavLink to="/" end className="whitespace-nowrap rounded-lg px-3 py-2 text-xs text-emerald-50 hover:bg-emerald-900/70">
               Explore Events
             </NavLink>
+            {user && (
+              <NavLink to="/profile" className="whitespace-nowrap rounded-lg px-3 py-2 text-xs text-emerald-50 hover:bg-emerald-900/70">
+                My Profile
+              </NavLink>
+            )}
             {user && (
               <NavLink to="/my-passes" className="whitespace-nowrap rounded-lg px-3 py-2 text-xs text-emerald-50 hover:bg-emerald-900/70">
                 My Bookings

@@ -2,7 +2,9 @@
 
 **ENTERPRISE & LIVE TICKETING**
 
-EventDesk is a React, TypeScript, and Vite ticketing platform for discovering Indian events, completing secure checkout, managing e-tickets, and organizing events. Ticket prices use Indian rupees (`en-IN`) throughout.
+EventDesk is a React, TypeScript, and Vite ticketing platform for discovering Indian events by city, managing payment-method receipts, viewing a complete booking ledger, and organizing events. Ticket prices use Indian rupees (`en-IN`) throughout.
+
+The checkout records the selected payment method locally alongside the booking reference. It is a demo flow only and does not charge a payment instrument. Signed-in users can view their account and complete booking history at **My Profile**.
 
 ## Run locally
 

@@ -77,8 +77,8 @@ const events = [
   },
   {
     eventCode: "SP-2026-008",
-    name: "Hyderabad Deccan Culinary Trails",
-    venue: "HITEX Exhibition Centre, Hyderabad",
+    name: "Ahmedabad Night Market Culinary Trails",
+    venue: "Riverfront Event Grounds, Ahmedabad",
     category: "Food",
     dateTime: new Date("2027-01-16T12:30:00Z"),
     ticketPrice: 799,
@@ -112,7 +112,7 @@ async function main(): Promise<void> {
   const userPasswordHash = await hash("User@123", 10);
 
   await prisma.user.upsert({
-    where: { email: "admin@stagepass.com" },
+    where: { email: "admin@eventdesk.com" },
     update: {
       name: "EventDesk Admin",
       passwordHash: adminPasswordHash,
@@ -120,14 +120,14 @@ async function main(): Promise<void> {
     },
     create: {
       name: "EventDesk Admin",
-      email: "admin@stagepass.com",
+      email: "admin@eventdesk.com",
       passwordHash: adminPasswordHash,
       role: "ADMIN"
     }
   });
 
   await prisma.user.upsert({
-    where: { email: "priya@stagepass.com" },
+    where: { email: "priya@eventdesk.com" },
     update: {
       name: "Priya Sharma",
       passwordHash: userPasswordHash,
@@ -135,7 +135,7 @@ async function main(): Promise<void> {
     },
     create: {
       name: "Priya Sharma",
-      email: "priya@stagepass.com",
+      email: "priya@eventdesk.com",
       passwordHash: userPasswordHash,
       role: "USER"
     }

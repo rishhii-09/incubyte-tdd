@@ -12,24 +12,29 @@ import {
   UserRound
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useState } from "react";
 import type { EventRecord, User } from "../api/types";
 import { formatINR } from "../utils/currency";
+import type { PaymentMethod } from "../utils/booking-payments";
 
 export interface BookingConfirmation {
   id: string;
   totalPrice: number;
   tickets: number;
   event: EventRecord;
+  paymentMethod: PaymentMethod;
+  paymentStorageWarning?: string;
 }
 
 interface CheckoutDrawerProps {
   selectedEvent: EventRecord | null;
+  eventStarted: boolean;
   user: User | null;
   tickets: number;
   submitting: boolean;
   confirmation: BookingConfirmation | null;
   onTicketChange: (tickets: number) => void;
-  onConfirm: () => void;
+  onConfirm: (paymentMethod: PaymentMethod) => void;
 }
 
 const dateLabel = (value: string) =>
@@ -42,6 +47,7 @@ const dateLabel = (value: string) =>
 
 export function CheckoutDrawer({
   selectedEvent,
+  eventStarted,
   user,
   tickets,
   submitting,
@@ -49,6 +55,25 @@ export function CheckoutDrawer({
   onTicketChange,
   onConfirm
 }: CheckoutDrawerProps) {
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("UPI");
+  const [upiId, setUpiId] = useState("");
+  const [bank, setBank] = useState("");
+  const [paymentError, setPaymentError] = useState("");
+  const totalPrice = selectedEvent ? selectedEvent.ticketPrice * tickets : 0;
+
+  const confirmPayment = () => {
+    setPaymentError("");
+    if (paymentMethod === "UPI" && !/^[\w.-]+@[\w.-]+$/.test(upiId.trim())) {
+      setPaymentError("Enter a valid UPI ID to continue.");
+      return;
+    }
+    if (paymentMethod === "NetBanking" && !bank) {
+      setPaymentError("Choose a bank to continue.");
+      return;
+    }
+    onConfirm(paymentMethod);
+  };
+
   return (
     <aside className="xl:sticky xl:top-8">
       <div className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
@@ -58,7 +83,7 @@ export function CheckoutDrawer({
             <h2 className="mt-1 font-display text-xl text-emerald-950">Secure checkout</h2>
           </div>
           <span className="grid size-9 place-items-center rounded-full bg-emerald-50 text-emerald-800">
-            <Ticket aria-hidden="true" className="size-4" />[[[[[[[[[[[[[[[[[[[[======-------------------------------------------------------------0000098 ]]]]]]]]]]]]]]]]]]]]
+            <Ticket aria-hidden="true" className="size-4" />
           </span>
         </div>
         <div className="space-y-5 p-5">
@@ -66,9 +91,14 @@ export function CheckoutDrawer({
             <div className="space-y-4" role="status">
               <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
                 <CheckCircle2 aria-hidden="true" className="size-8 text-emerald-700" />
-                <h3 className="mt-3 font-display text-2xl text-emerald-950">Booking Confirmed</h3>
+                <h3 className="mt-3 font-display text-xl text-emerald-950">
+                  Payment Successful &amp; Booking Confirmed
+                </h3>
                 <p className="mt-1 text-xs leading-5 text-emerald-900">
                   Your e-ticket is ready. Keep this booking reference handy.
+                </p>
+                <p className="mt-2 text-[10px] leading-4 text-emerald-800">
+                  Demo checkout only — no payment was charged.
                 </p>
               </div>
               <div>
@@ -90,11 +120,19 @@ export function CheckoutDrawer({
                 <span className="text-zinc-500">{confirmation.tickets} e-ticket{confirmation.tickets === 1 ? "" : "s"}</span>
                 <span className="font-bold text-zinc-900">{formatINR(confirmation.totalPrice)}</span>
               </div>
+              <p className="text-xs text-zinc-500">
+                Payment method: <span className="font-semibold text-zinc-800">{confirmation.paymentMethod}</span>
+              </p>
+              {confirmation.paymentStorageWarning && (
+                <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                  {confirmation.paymentStorageWarning}
+                </p>
+              )}
               <Link
-                to="/my-passes"
+                to="/profile"
                 className="flex w-full items-center justify-center rounded-lg bg-[#0F5132] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#0B3B24]"
               >
-                View My Passes
+                View Booking Receipt
               </Link>
             </div>
           ) : selectedEvent ? (
@@ -146,19 +184,88 @@ export function CheckoutDrawer({
                   </button>
                 </div>
               </div>
+              <fieldset className="space-y-3">
+                <legend className="text-xs font-semibold text-zinc-800">Payment Method</legend>
+                <div role="radiogroup" aria-label="Payment Method" className="grid grid-cols-3 gap-2">
+                  {(["UPI", "Card", "NetBanking"] as const).map((method) => (
+                    <button
+                      key={method}
+                      type="button"
+                      role="radio"
+                      aria-checked={paymentMethod === method}
+                      onClick={() => {
+                        setPaymentMethod(method);
+                        setPaymentError("");
+                      }}
+                      className={`min-h-10 rounded-lg border px-2 py-2 text-[11px] font-semibold transition ${
+                        paymentMethod === method
+                          ? "border-amber-300 bg-amber-50 text-amber-900"
+                          : "border-stone-200 bg-white text-zinc-600 hover:border-emerald-700"
+                      }`}
+                    >
+                      {method === "NetBanking" ? "NetBanking" : method}
+                    </button>
+                  ))}
+                </div>
+                {paymentMethod === "UPI" && (
+                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                    UPI ID
+                    <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] text-emerald-800">
+                      Instant
+                    </span>
+                    <input
+                      type="text"
+                      value={upiId}
+                      onChange={(event) => {
+                        setUpiId(event.target.value);
+                        setPaymentError("");
+                      }}
+                      placeholder="priya@okaxis"
+                      autoComplete="off"
+                      className="mt-2 h-10 w-full rounded-lg border border-stone-200 bg-white px-3 text-sm font-normal normal-case tracking-normal text-zinc-900 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
+                    />
+                  </label>
+                )}
+                {paymentMethod === "Card" && (
+                  <div className="flex items-center justify-between rounded-lg border border-stone-200 bg-[#F7F6F2] px-3 py-2.5 text-xs">
+                    <span className="font-mono font-semibold text-zinc-800">•••• 4242</span>
+                    <span className="font-semibold text-emerald-900">Visa · RuPay</span>
+                  </div>
+                )}
+                {paymentMethod === "NetBanking" && (
+                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                    Select bank
+                    <select
+                      value={bank}
+                      onChange={(event) => {
+                        setBank(event.target.value);
+                        setPaymentError("");
+                      }}
+                      className="mt-2 h-10 w-full rounded-lg border border-stone-200 bg-white px-3 text-sm font-normal normal-case tracking-normal text-zinc-900 outline-none focus:border-emerald-700"
+                    >
+                      <option value="">Choose a bank</option>
+                      <option value="HDFC">HDFC</option>
+                      <option value="ICICI">ICICI</option>
+                      <option value="SBI">SBI</option>
+                      <option value="Axis">Axis</option>
+                    </select>
+                  </label>
+                )}
+                {paymentError && <p role="alert" className="text-xs text-rose-700">{paymentError}</p>}
+              </fieldset>
               <div className="space-y-2 border-t border-dashed border-stone-200 pt-4">
                 <div className="flex justify-between gap-3 text-xs text-zinc-500">
                   <span>Base Ticket</span>
                   <span>{formatINR(selectedEvent.ticketPrice)} × {tickets}</span>
                 </div>
                 <div className="flex justify-between gap-3 text-xs text-zinc-500">
-                  <span>Platform Convenience Fee</span>
+                  <span>Convenience Fee</span>
                   <span className="whitespace-nowrap">₹0.00 (Waived)</span>
                 </div>
                 <div className="flex items-end justify-between border-t border-stone-100 pt-3">
                   <span className="text-sm font-semibold text-zinc-700">Total</span>
                   <span className="font-display text-3xl text-zinc-900">
-                    {formatINR(selectedEvent.ticketPrice * tickets)}
+                    {formatINR(totalPrice)}
                   </span>
                 </div>
                 <p className="text-[10px] leading-4 text-zinc-400">
@@ -167,8 +274,12 @@ export function CheckoutDrawer({
               </div>
               <button
                 type="button"
-                onClick={onConfirm}
-                disabled={submitting || selectedEvent.seatsAvailable === 0}
+                onClick={confirmPayment}
+                disabled={
+                  submitting ||
+                  selectedEvent.seatsAvailable === 0 ||
+                  eventStarted
+                }
                 className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F5132] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#0B3B24] disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-zinc-400"
               >
                 {submitting ? (
@@ -176,7 +287,7 @@ export function CheckoutDrawer({
                 ) : (
                   <ArrowDownRight aria-hidden="true" className="size-4" />
                 )}
-                {user ? "Confirm Booking" : "Sign in to book"}
+                {user ? `Confirm & Pay ${formatINR(totalPrice)}` : "Sign in to book"}
               </button>
               <p className="text-center text-[10px] leading-4 text-zinc-400">
                 Secure checkout · Your e-ticket will appear in My Passes

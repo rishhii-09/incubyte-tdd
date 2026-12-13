@@ -14,6 +14,7 @@ import { AnalyticsPage } from "./pages/AnalyticsPage";
 import { EventsPage } from "./pages/EventsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MyBookingsPage } from "./pages/MyBookingsPage";
+import { ProfilePage } from "./pages/ProfilePage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { SettingsPage } from "./pages/SettingsPage";
 
@@ -41,6 +42,7 @@ function AppRoutes() {
         <Route index element={<EventsPage />} />
         <Route element={<RequireUser />}>
           <Route path="my-passes" element={<MyBookingsPage />} />
+          <Route path="profile" element={<ProfilePage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
         <Route element={<RequireAdmin />}>

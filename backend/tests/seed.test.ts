@@ -59,10 +59,10 @@ it("seeds the EventDesk demo accounts and ten events idempotently", async () => 
   runSeed();
 
   const admin = await prisma.user.findUnique({
-    where: { email: "admin@stagepass.com" }
+    where: { email: "admin@eventdesk.com" }
   });
   const user = await prisma.user.findUnique({
-    where: { email: "priya@stagepass.com" }
+    where: { email: "priya@eventdesk.com" }
   });
 
   expect(admin).not.toBeNull();
@@ -160,9 +160,9 @@ it("seeds the EventDesk demo accounts and ten events idempotently", async () => 
     },
     {
       eventCode: "SP-2026-008",
-      name: "Hyderabad Deccan Culinary Trails",
+      name: "Ahmedabad Night Market Culinary Trails",
       category: "Food",
-      venue: "HITEX Exhibition Centre, Hyderabad",
+      venue: "Riverfront Event Grounds, Ahmedabad",
       dateTime: "2027-01-16T12:30:00.000Z",
       ticketPrice: 799,
       totalSeats: 220,
