@@ -1,0 +1,29 @@
+# EventDesk — Atomic Enterprise Event Ticketing Platform
+
+EventDesk is a full-stack event management and live ticket booking application built using **Test-Driven Development (TDD)** for the Incubyte TDD Assessment. It enforces Role-Based Access Control (`USER` vs. `ADMIN`), atomic seat inventory transactions to prevent overbooking, and a 2-step checkout workflow.
+
+---
+
+## Tech Stack
+* **Frontend:** React, TypeScript, Vite, Tailwind CSS
+* **Backend:** Node.js, Express, TypeScript, Prisma ORM, SQLite
+* **Authentication & Security:** JWT (`jsonwebtoken`), `bcryptjs`, Role-Based Access Control middleware
+* **Testing:** Jest, Supertest (27 automated tests)
+
+---
+
+## Core Features
+* **Role-Based Access Control (RBAC):** JWT authentication separating standard attendees (`USER`) from event organizers (`ADMIN`). Protected routes redirect unauthorized users cleanly.
+* **Atomic Seat Booking (`$transaction`):** Concurrent seat reservations execute inside Prisma database transactions, guaranteeing zero overbooking even when multiple users book the final seat simultaneously.
+* **2-Step Checkout Flow:** Attendees review order totals in INR (`₹`), confirm payment details, and receive instant booking confirmation.
+* **Organizer Studio (`ADMIN`):** Create new events, edit event details, allocate additional seats dynamically, and delete events with live inventory updates.
+* **Analytics & Reports (`ADMIN`):** Live occupancy tracking, category-wise seat fill progress bars, and projected gross revenue metrics.
+
+---
+
+## Local Setup & Running Instructions
+
+### 1. Clone the Repository
+```bash
+git clone [https://github.com/rishhii-09/incubyte-tdd.git](https://github.com/rishhii-09/incubyte-tdd.git)
+cd incubyte-tdd
