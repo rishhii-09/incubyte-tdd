@@ -2,6 +2,10 @@
 
 EventDesk is a full-stack event discovery and ticket-booking application for Indian events. Users can find events, book tickets, and manage their bookings; admins can manage event inventory and view sales-capacity analytics. The backend API was developed test-first with Jest and Supertest.
 
+## Live Demo
+
+- **Frontend App:** https://incubyte-tdd-2.onrender.com
+  
 ## Table of Contents
 
 - [1. Summary](#1-summary)
