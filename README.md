@@ -18,10 +18,32 @@ EventDesk is a full-stack event discovery and ticket-booking application for Ind
 
 ## 1. Summary
 
-EventDesk separates a React/Vite client from a Node.js/Express API. The API uses Prisma with a persistent SQLite database. The backend was built test-first; the current Jest/Supertest suites exercise authentication, event management, bookings, and seeding. There is no `PLAN.md` in the repository.
-
+EventDesk separates a React/Vite client from a Node.js/Express API. The API uses Prisma with a persistent SQLite database. The backend was built test-first; the current Jest/Supertest suites exercise authentication, event management, bookings, and seeding. 
 ## 2. Features
+## Screenshots
 
+### Authentication & Event Discovery
+| Sign In | Events Dashboard |
+| :---: | :---: |
+| ![Sign In](screenshots/auth-signin.png) | ![Events Dashboard](screenshots/events-dashboard.png) |
+
+| Sold Out State | Checkout & Payment |
+| :---: | :---: |
+| ![Sold Out State](screenshots/soldout_state.png) | ![Checkout and Payment](screenshots/checkout-payment.png) |
+
+### User Bookings & Profile
+| My Bookings | My Profile & History |
+| :---: | :---: |
+| ![My Bookings](screenshots/my-bookings.png) | ![My Profile and History](screenshots/my-profile-history.png) |
+
+### Admin Studio & Test Report
+| Organizer Studio | Analytics & Reports |
+| :---: | :---: |
+| ![Organizer Studio](screenshots/admin-organizer-studio.png) | ![Analytics and Reports](screenshots/admin-analytics-reports.png) |
+
+| Backend Test & Coverage Report |
+| :---: |
+| ![Test Report](screenshots/test-report.png) |
 ### For Users
 
 - Register and sign in; new registrations receive the `USER` role.
