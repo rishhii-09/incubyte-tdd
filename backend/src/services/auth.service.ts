@@ -41,23 +41,19 @@ const createToken = (user: PublicUser): string =>
 export const authService = {
   async register(input: RegisterInput): Promise<{ user: PublicUser; token: string }> {
     const passwordHash = await hash(input.password, 10);
-    let user;
-
-    try {
-      user = await userRepository.create({
-        name: input.name,
-        email: input.email,
-        passwordHash,
-        role: "USER"
-      });
-    } catch (error) {
+    const user = await userRepository.create({
+      name: input.name,
+      email: input.email,
+      passwordHash,
+      role: "USER"
+    }).catch((error: unknown) => {
       throw mapPrismaError(error, {
         P2002: {
           statusCode: 409,
           message: "An account with this email already exists"
         }
       });
-    }
+    });
 
     const publicUser = toPublicUser(user);
     return { user: publicUser, token: createToken(publicUser) };
