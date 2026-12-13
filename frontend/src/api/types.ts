@@ -31,6 +31,7 @@ export interface EventInput {
   category: string;
   dateTime: string;
   ticketPrice: number;
+  totalSeats?: number;
   seatsAvailable: number;
 }
 
