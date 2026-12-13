@@ -95,7 +95,7 @@ export function LoginPage() {
           Sign in to EventDesk
         </button>
       </form>
-      <p className="mt-5 text-center text-[11px] leading-5 text-zinc-400">
+      <p className="mt-5 text-center text-[11px] leading-5 text-slate-500">
         Use your registered email and password to continue.
       </p>
     </AuthFrame>

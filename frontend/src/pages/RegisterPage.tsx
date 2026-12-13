@@ -106,7 +106,7 @@ export function RegisterPage() {
           Create your account
         </button>
       </form>
-      <p className="mt-5 text-center text-[11px] leading-5 text-zinc-400">
+      <p className="mt-5 text-center text-[11px] leading-5 text-slate-500">
         Your account stores your profile and booking records.
       </p>
     </AuthFrame>

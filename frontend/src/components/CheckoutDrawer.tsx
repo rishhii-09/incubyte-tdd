@@ -3,11 +3,14 @@ import {
   CalendarDays,
   CheckCircle2,
   ChevronDown,
+  CreditCard,
+  Landmark,
   LoaderCircle,
   Mail,
   MapPin,
   Minus,
   Plus,
+  Smartphone,
   Ticket,
   UserRound
 } from "lucide-react";
@@ -45,6 +48,18 @@ const dateLabel = (value: string) =>
     year: "numeric"
   }).format(new Date(value));
 
+const BANK_OPTIONS = ["HDFC Bank", "ICICI Bank", "SBI", "Axis Bank"] as const;
+
+const PAYMENT_OPTIONS: ReadonlyArray<{
+  id: PaymentMethod;
+  label: string;
+  icon: typeof Smartphone;
+}> = [
+  { id: "UPI", label: "UPI", icon: Smartphone },
+  { id: "Card", label: "Card", icon: CreditCard },
+  { id: "NetBanking", label: "NetBanking", icon: Landmark }
+];
+
 export function CheckoutDrawer({
   selectedEvent,
   eventStarted,
@@ -57,9 +72,9 @@ export function CheckoutDrawer({
 }: CheckoutDrawerProps) {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("UPI");
   const [upiId, setUpiId] = useState(
-    () => `${user?.email.split("@")[0] || "priya"}@okaxis`
+    () => `${user?.email.split("@")[0] || "rishipatel092005"}@okaxis`
   );
-  const [bank, setBank] = useState("");
+  const [bank, setBank] = useState<string>(BANK_OPTIONS[0]);
   const [paymentError, setPaymentError] = useState("");
   const totalPrice = selectedEvent ? selectedEvent.ticketPrice * tickets : 0;
   const confirmPayment = () => {
@@ -194,23 +209,24 @@ export function CheckoutDrawer({
               <fieldset className="space-y-3">
                 <legend className="text-xs font-semibold text-slate-800">Payment Method</legend>
                 <div role="radiogroup" aria-label="Payment Method" className="grid grid-cols-3 gap-2">
-                  {(["UPI", "Card", "NetBanking"] as const).map((method) => (
+                  {PAYMENT_OPTIONS.map(({ id, label, icon: Icon }) => (
                     <button
-                      key={method}
+                      key={id}
                       type="button"
                       role="radio"
-                      aria-checked={paymentMethod === method}
+                      aria-checked={paymentMethod === id}
                       onClick={() => {
-                        setPaymentMethod(method);
+                        setPaymentMethod(id);
                         setPaymentError("");
                       }}
-                      className={`min-h-10 rounded-lg border px-2 py-2 text-[11px] font-semibold transition ${
-                        paymentMethod === method
+                      className={`flex min-h-10 items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-[11px] font-semibold transition ${
+                        paymentMethod === id
                           ? "border-[#E05A47] bg-[#E05A47]/10 text-[#B83B2A]"
                           : "border-slate-200 bg-white text-slate-600 hover:border-[#E05A47]"
                       }`}
                     >
-                      {method === "NetBanking" ? "NetBanking" : method}
+                      <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+                      {label}
                     </button>
                   ))}
                 </div>
@@ -227,16 +243,26 @@ export function CheckoutDrawer({
                         setUpiId(event.target.value);
                         setPaymentError("");
                       }}
-                      placeholder="priya@okaxis"
+                      placeholder="rishipatel092005@okaxis"
                       autoComplete="off"
                       className="mt-2 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal normal-case tracking-normal text-slate-900 outline-none focus:border-[#E05A47] focus:ring-2 focus:ring-[#E05A47]/15"
                     />
                   </label>
                 )}
                 {paymentMethod === "Card" && (
-                  <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-[#F3F4F8] px-3 py-2.5 text-xs">
-                    <span className="font-semibold text-slate-800">Visa / RuPay</span>
-                    <span className="font-mono font-semibold text-slate-800">•••• 4242</span>
+                  <div className="space-y-2 rounded-lg border border-slate-200 bg-[#F3F4F8] px-3 py-3 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-slate-800">Visa / RuPay</span>
+                      <span className="font-mono font-semibold text-slate-800">•••• 4242</span>
+                    </div>
+                    <div className="flex items-center justify-between border-t border-slate-200/80 pt-2 text-[11px] text-slate-600">
+                      <span>
+                        Expiry <span className="font-mono font-semibold text-slate-800">08/29</span>
+                      </span>
+                      <span>
+                        CVV <span className="font-mono font-semibold text-slate-800">•••</span>
+                      </span>
+                    </div>
                   </div>
                 )}
                 {paymentMethod === "NetBanking" && (
@@ -250,11 +276,11 @@ export function CheckoutDrawer({
                       }}
                       className="mt-2 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal normal-case tracking-normal text-slate-900 outline-none focus:border-[#E05A47]"
                     >
-                      <option value="">Choose a bank</option>
-                      <option value="HDFC Bank">HDFC Bank</option>
-                      <option value="ICICI Bank">ICICI Bank</option>
-                      <option value="State Bank of India">State Bank of India</option>
-                      <option value="Axis Bank">Axis Bank</option>
+                      {BANK_OPTIONS.map((bankName) => (
+                        <option key={bankName} value={bankName}>
+                          {bankName}
+                        </option>
+                      ))}
                     </select>
                   </label>
                 )}
