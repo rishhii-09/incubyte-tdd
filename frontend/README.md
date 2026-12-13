@@ -1,6 +1,8 @@
-# StagePass frontend
+# EventDesk frontend
 
-StagePass is a React, TypeScript, and Vite client for the ticket-booking API. It includes event discovery and checkout, user passes, and an admin-only organizer studio.
+**ENTERPRISE & LIVE TICKETING**
+
+EventDesk is a React, TypeScript, and Vite ticketing platform for discovering Indian events, completing secure checkout, managing e-tickets, and organizing events. Ticket prices use Indian rupees (`en-IN`) throughout.
 
 ## Run locally
 

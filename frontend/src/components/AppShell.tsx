@@ -23,7 +23,7 @@ function Brand() {
         <TicketCheck aria-hidden="true" className="size-5" />
       </span>
       <span className="font-display text-2xl tracking-tight text-white">
-        stage<span className="text-amber-400">pass</span>
+        Event<span className="text-amber-400">Desk</span>
       </span>
     </div>
   );
@@ -44,7 +44,7 @@ export function AppShell() {
         <div className="border-b border-zinc-800 px-6 py-7">
           <Brand />
           <p className="mt-3 text-[11px] uppercase tracking-[0.2em] text-zinc-500">
-            Your next great story
+            ENTERPRISE &amp; LIVE TICKETING
           </p>
         </div>
 

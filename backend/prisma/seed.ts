@@ -58,6 +58,42 @@ const events = [
     dateTime: new Date("2026-12-27T20:00:00Z"),
     ticketPrice: 1200,
     seatsAvailable: 0
+  },
+  {
+    eventCode: "SP-2026-007",
+    name: "New Delhi Startup & Future Tech Expo",
+    venue: "Bharat Mandapam, New Delhi",
+    category: "Tech",
+    dateTime: new Date("2027-01-08T09:00:00Z"),
+    ticketPrice: 1799,
+    seatsAvailable: 300
+  },
+  {
+    eventCode: "SP-2026-008",
+    name: "Hyderabad Deccan Culinary Trails",
+    venue: "HITEX Exhibition Centre, Hyderabad",
+    category: "Food",
+    dateTime: new Date("2027-01-16T12:30:00Z"),
+    ticketPrice: 799,
+    seatsAvailable: 220
+  },
+  {
+    eventCode: "SP-2026-009",
+    name: "Mumbai Symphony Under the Stars",
+    venue: "NCPA, Mumbai",
+    category: "Music",
+    dateTime: new Date("2027-01-22T19:00:00Z"),
+    ticketPrice: 2499,
+    seatsAvailable: 3
+  },
+  {
+    eventCode: "SP-2026-010",
+    name: "New Delhi Winter Lights Music Festival",
+    venue: "Jawaharlal Nehru Stadium, New Delhi",
+    category: "Music",
+    dateTime: new Date("2027-01-30T18:30:00Z"),
+    ticketPrice: 999,
+    seatsAvailable: 0
   }
 ];
 
@@ -68,12 +104,12 @@ async function main(): Promise<void> {
   await prisma.user.upsert({
     where: { email: "admin@stagepass.com" },
     update: {
-      name: "StagePass Admin",
+      name: "EventDesk Admin",
       passwordHash: adminPasswordHash,
       role: "ADMIN"
     },
     create: {
-      name: "StagePass Admin",
+      name: "EventDesk Admin",
       email: "admin@stagepass.com",
       passwordHash: adminPasswordHash,
       role: "ADMIN"

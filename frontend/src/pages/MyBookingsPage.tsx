@@ -3,6 +3,7 @@ import {
   CircleHelp,
   LoaderCircle,
   MapPin,
+  Printer,
   TicketCheck,
   X
 } from "lucide-react";
@@ -11,16 +12,10 @@ import { ApiError } from "../api/apiClient";
 import { bookingsApi } from "../api/bookings";
 import type { BookingRecord } from "../api/types";
 import { Notice } from "../components/Notice";
-
-const money = (amount: number) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2
-  }).format(amount);
+import { formatINR } from "../utils/currency";
 
 const dateLabel = (value: string) =>
-  new Intl.DateTimeFormat("en-US", {
+  new Intl.DateTimeFormat("en-IN", {
     weekday: "long",
     month: "long",
     day: "numeric",
@@ -28,6 +23,46 @@ const dateLabel = (value: string) =>
     hour: "numeric",
     minute: "2-digit"
   }).format(new Date(value));
+
+function TicketCode({ bookingId }: { bookingId: string }) {
+  const size = 11;
+  const cells = Array.from({ length: size * size }, (_, index) => {
+    const row = Math.floor(index / size);
+    const column = index % size;
+    const finder = [
+      [0, 0],
+      [0, size - 7],
+      [size - 7, 0]
+    ].find(([top, left]) => row >= top && row < top + 7 && column >= left && column < left + 7);
+
+    if (finder) {
+      const localRow = row - finder[0];
+      const localColumn = column - finder[1];
+      return (
+        localRow === 0 ||
+        localRow === 6 ||
+        localColumn === 0 ||
+        localColumn === 6 ||
+        (localRow >= 2 && localRow <= 4 && localColumn >= 2 && localColumn <= 4)
+      );
+    }
+
+    const character = bookingId.charCodeAt(index % bookingId.length);
+    return (character + row * 11 + column * 13) % 2 === 0;
+  });
+
+  return (
+    <div
+      role="img"
+      aria-label={`Decorative ticket code for booking ${bookingId}`}
+      className="grid size-[76px] shrink-0 grid-cols-11 gap-px border border-stone-200 bg-white p-1"
+    >
+      {cells.map((isDark, index) => (
+        <span key={index} className={isDark ? "bg-zinc-900" : "bg-white"} />
+      ))}
+    </div>
+  );
+}
 
 export function MyBookingsPage() {
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
@@ -141,7 +176,7 @@ export function MyBookingsPage() {
             return (
               <article
                 key={booking.id}
-                className="grid overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm sm:grid-cols-[minmax(0,1fr)_210px]"
+                className="printable-pass grid overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm sm:grid-cols-[minmax(0,1fr)_240px]"
               >
                 <div className="flex gap-4 p-5 sm:gap-6 sm:p-6">
                   <div className="hidden w-12 shrink-0 flex-col items-center justify-center rounded-lg bg-stone-100 sm:flex">
@@ -159,7 +194,7 @@ export function MyBookingsPage() {
                       }`}>
                         {booking.status}
                       </span>
-                      <span className="text-[10px] text-zinc-400">#{booking.id.slice(-8)}</span>
+                      <span className="font-mono text-[10px] text-zinc-400">#{booking.id.slice(-8)}</span>
                     </div>
                     <h2 className="mt-2 truncate font-display text-2xl leading-tight text-zinc-900">
                       {event?.name ?? "Event pass"}
@@ -185,22 +220,30 @@ export function MyBookingsPage() {
                     </p>
                   </div>
                 </div>
-                <div className="relative flex items-center justify-between border-t border-dashed border-stone-300 bg-stone-50/70 px-5 py-4 sm:flex-col sm:items-start sm:justify-center sm:border-l-2 sm:border-t-0 sm:px-6">
-                  <span className="ticket-notch absolute left-0 top-0 hidden h-full border-l-2 border-dashed border-stone-300 sm:block" />
+                <div className="ticket-notch relative flex items-center justify-between border-t border-dashed border-stone-300 bg-stone-50/70 px-5 py-4 sm:flex-col sm:items-start sm:justify-center sm:border-l-2 sm:border-t-0 sm:px-6">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400">
                       LOCKED TOTAL
                     </p>
                     <p className="mt-1 font-display text-3xl text-zinc-900">
-                      {money(booking.totalPrice)}
+                      {formatINR(booking.totalPrice)}
                     </p>
                   </div>
+                  {booking.status === "CONFIRMED" && (
+                    <div className="mt-4 flex items-center gap-3">
+                      <TicketCode bookingId={booking.id} />
+                      <div>
+                        <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400">E-TICKET CODE</p>
+                        <p className="mt-1 font-mono text-xs font-bold text-zinc-800">#{booking.id.slice(-8)}</p>
+                      </div>
+                    </div>
+                  )}
                   {canCancel && (
                     <button
                       type="button"
                       disabled={cancellingId === booking.id}
                       onClick={() => void cancelPass(booking)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50 sm:mt-4"
+                      className="no-print inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50 sm:mt-4"
                     >
                       {cancellingId === booking.id ? (
                         <LoaderCircle className="size-3.5 animate-spin" />
@@ -211,7 +254,17 @@ export function MyBookingsPage() {
                     </button>
                   )}
                   {booking.status === "CONFIRMED" && !canCancel && (
-                    <p className="text-[10px] text-zinc-400 sm:mt-3">Event has started</p>
+                    <p className="no-print text-[10px] text-zinc-400 sm:mt-3">Event has started</p>
+                  )}
+                  {booking.status === "CONFIRMED" && (
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      className="no-print mt-4 inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-zinc-700"
+                    >
+                      <Printer aria-hidden="true" className="size-3.5" />
+                      Print / Save Pass
+                    </button>
                   )}
                 </div>
               </article>

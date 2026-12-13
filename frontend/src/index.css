@@ -73,6 +73,13 @@ button:disabled {
   bottom: -9px;
 }
 
+@media (max-width: 639px) {
+  .ticket-notch::before,
+  .ticket-notch::after {
+    display: none;
+  }
+}
+
 .paper-grain {
   background-image: radial-gradient(#a8a29e 0.55px, transparent 0.55px);
   background-size: 7px 7px;
@@ -81,4 +88,38 @@ button:disabled {
 .scrollbar-thin {
   scrollbar-width: thin;
   scrollbar-color: #d6d3d1 transparent;
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    min-width: 0;
+    background: white;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .printable-pass,
+  .printable-pass * {
+    visibility: visible !important;
+  }
+
+  .printable-pass {
+    position: relative;
+    margin-bottom: 12mm;
+    overflow: visible !important;
+    border-color: #a8a29e !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  .no-print {
+    display: none !important;
+  }
 }

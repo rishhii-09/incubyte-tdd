@@ -27,7 +27,7 @@ export function AuthFrame({
             <TicketCheck aria-hidden="true" className="size-5" />
           </span>
           <span className="font-display text-2xl tracking-tight text-white">
-            stage<span className="text-amber-400">pass</span>
+            Event<span className="text-amber-400">Desk</span>
           </span>
         </Link>
         <div className="relative max-w-lg pb-12">
@@ -43,7 +43,7 @@ export function AuthFrame({
           </div>
         </div>
         <p className="relative text-[10px] uppercase tracking-[0.18em] text-zinc-600">
-          STAGEPASS · FIND YOUR MOMENT
+          ENTERPRISE &amp; LIVE TICKETING
         </p>
       </aside>
 
@@ -57,7 +57,7 @@ export function AuthFrame({
             Back to events
           </Link>
           <span className="font-display text-xl text-zinc-900 lg:hidden">
-            stage<span className="text-amber-700">pass</span>
+            Event<span className="text-amber-700">Desk</span>
           </span>
         </div>
         <div className="m-auto w-full max-w-md py-10">

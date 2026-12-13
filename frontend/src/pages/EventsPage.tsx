@@ -1,36 +1,28 @@
 import {
-  ArrowDownRight,
   CalendarDays,
   Check,
-  ChevronDown,
   CircleHelp,
   LoaderCircle,
   MapPin,
-  Minus,
-  Plus,
   Search,
   Ticket
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import type { BookingConfirmation } from "../components/CheckoutDrawer";
+import { CheckoutDrawer } from "../components/CheckoutDrawer";
 import { ApiError } from "../api/apiClient";
 import { eventsApi } from "../api/events";
 import type { EventRecord } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { Notice } from "../components/Notice";
+import { formatINR } from "../utils/currency";
 
 const categories = ["All", "Tech", "Music", "Design", "Food"] as const;
 type CategoryFilter = (typeof categories)[number];
 
-const money = (amount: number) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2
-  }).format(amount);
-
 const dateLabel = (value: string) =>
-  new Intl.DateTimeFormat("en-US", {
+  new Intl.DateTimeFormat("en-IN", {
     weekday: "short",
     month: "short",
     day: "numeric",
@@ -61,7 +53,8 @@ export function EventsPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [loadError, setLoadError] = useState("");
-  const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
+  const [notice, setNotice] = useState("");
+  const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(null);
 
   const loadEvents = async () => {
     try {
@@ -123,7 +116,8 @@ export function EventsPage() {
   const chooseEvent = (event: EventRecord) => {
     setSelectedEvent(event);
     setTickets(1);
-    setNotice(null);
+    setNotice("");
+    setConfirmation(null);
   };
 
   const changeTickets = (next: number) => {
@@ -139,27 +133,19 @@ export function EventsPage() {
     }
 
     setSubmitting(true);
-    setNotice(null);
+    setNotice("");
     try {
       const booking = await eventsApi.book(selectedEvent.id, tickets);
-      setNotice({
-        kind: "success",
-        text: `Pass confirmed — ${tickets} ticket${tickets === 1 ? "" : "s"} for ${money(booking.totalPrice)}.`
-      });
+      setConfirmation({ ...booking, event: selectedEvent });
       setTickets(1);
       setLoading(true);
       await loadEvents();
     } catch (error) {
-      setNotice({
-        kind: "error",
-        text: error instanceof ApiError ? error.message : "Booking could not be completed."
-      });
+      setNotice(error instanceof ApiError ? error.message : "Booking could not be completed.");
     } finally {
       setSubmitting(false);
     }
   };
-
-  const totalPrice = selectedEvent ? selectedEvent.ticketPrice * tickets : 0;
 
   return (
     <div className="space-y-8">
@@ -238,14 +224,13 @@ export function EventsPage() {
           <label className="flex min-w-32 flex-1 flex-col gap-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500 sm:max-w-44">
             Max price
             <span className="relative">
-              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-zinc-400">$</span>
               <input
                 type="number"
                 min="0"
                 value={maxPrice}
                 onChange={(event) => setMaxPrice(event.target.value)}
-                placeholder="Any"
-                className="h-9 w-full rounded-md border border-stone-200 pl-6 pr-2 text-xs font-medium normal-case tracking-normal text-zinc-800 outline-none focus:border-amber-500"
+                placeholder="₹ Any"
+                className="h-9 w-full rounded-md border border-stone-200 px-2 text-xs font-medium normal-case tracking-normal text-zinc-800 outline-none focus:border-amber-500"
               />
             </span>
           </label>
@@ -255,7 +240,7 @@ export function EventsPage() {
         </div>
       </section>
 
-      {notice && <Notice kind={notice.kind}>{notice.text}</Notice>}
+      {notice && <Notice kind="error">{notice}</Notice>}
       {loadError && <Notice kind="error">{loadError}</Notice>}
 
       <div className="grid grid-cols-1 items-start gap-7 xl:grid-cols-3">
@@ -300,7 +285,7 @@ export function EventsPage() {
                 <div className="flex min-w-0 gap-4 p-5 sm:gap-5 sm:p-6">
                   <div className="hidden w-12 shrink-0 flex-col items-center justify-center rounded-lg bg-stone-100 text-center sm:flex">
                     <span className="text-[9px] font-bold uppercase tracking-widest text-zinc-400">
-                      {new Intl.DateTimeFormat("en-US", { month: "short" }).format(new Date(event.dateTime))}
+                      {new Intl.DateTimeFormat("en-IN", { month: "short" }).format(new Date(event.dateTime))}
                     </span>
                     <span className="font-display text-2xl leading-tight text-zinc-900">
                       {new Date(event.dateTime).getDate()}
@@ -329,11 +314,17 @@ export function EventsPage() {
                       </span>
                     </div>
                     <p className={`mt-3 text-[11px] font-medium ${
-                      event.seatsAvailable === 0 ? "text-rose-600" : "text-zinc-400"
+                      event.seatsAvailable === 0
+                        ? "text-rose-600"
+                        : event.seatsAvailable <= 4
+                          ? "font-semibold text-rose-600"
+                          : "text-zinc-400"
                     }`}>
                       {event.seatsAvailable === 0
                         ? "Sold out"
-                        : `${event.seatsAvailable} passes remaining`}
+                        : event.seatsAvailable <= 4
+                          ? `Only ${event.seatsAvailable} left`
+                          : `${event.seatsAvailable} passes remaining`}
                     </p>
                   </div>
                 </div>
@@ -341,7 +332,7 @@ export function EventsPage() {
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400">FROM</p>
                     <p className="mt-1 font-display text-2xl text-zinc-900">
-                      {money(event.ticketPrice)}
+                      {formatINR(event.ticketPrice)}
                       <span className="ml-1 font-sans text-xs text-zinc-400">/ pass</span>
                     </p>
                   </div>
@@ -374,107 +365,15 @@ export function EventsPage() {
           )}
         </section>
 
-        <aside className="xl:sticky xl:top-8">
-          <div className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
-            <div className="flex items-center justify-between border-b border-stone-100 px-5 py-4">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-700">YOUR NEXT PLAN</p>
-                <h2 className="mt-1 font-display text-xl text-zinc-900">Checkout Summary</h2>
-              </div>
-              <span className="grid size-9 place-items-center rounded-full bg-amber-50 text-amber-700">
-                <Ticket aria-hidden="true" className="size-4" />
-              </span>
-            </div>
-            <div className="space-y-5 p-5">
-              {selectedEvent ? (
-                <>
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">SELECTED PASS</p>
-                    <h3 className="mt-1 font-display text-xl leading-tight text-zinc-900">
-                      {selectedEvent.name}
-                    </h3>
-                    <p className="mt-1 text-xs text-zinc-500">
-                      {selectedEvent.venue} · {dateLabel(selectedEvent.dateTime)}
-                    </p>
-                  </div>
-                  <div className="flex items-center justify-between rounded-lg bg-stone-50 p-3">
-                    <div>
-                      <p className="text-xs font-semibold text-zinc-800">Tickets</p>
-                      <p className="mt-0.5 text-[10px] text-zinc-400">Up to {selectedEvent.seatsAvailable} available</p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <button
-                        type="button"
-                        aria-label="Remove one ticket"
-                        disabled={tickets <= 1}
-                        onClick={() => changeTickets(tickets - 1)}
-                        className="grid size-8 place-items-center rounded-full border border-stone-200 bg-white text-zinc-600 disabled:opacity-40"
-                      >
-                        <Minus className="size-3.5" />
-                      </button>
-                      <span aria-live="polite" className="w-5 text-center text-sm font-bold text-zinc-900">
-                        {tickets}
-                      </span>
-                      <button
-                        type="button"
-                        aria-label="Add one ticket"
-                        disabled={tickets >= selectedEvent.seatsAvailable}
-                        onClick={() => changeTickets(tickets + 1)}
-                        className="grid size-8 place-items-center rounded-full border border-stone-200 bg-white text-zinc-600 disabled:opacity-40"
-                      >
-                        <Plus className="size-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="space-y-2 border-t border-dashed border-stone-200 pt-4">
-                    <div className="flex justify-between text-xs text-zinc-500">
-                      <span>{money(selectedEvent.ticketPrice)} × {tickets}</span>
-                      <span>{money(totalPrice)}</span>
-                    </div>
-                    <div className="flex items-end justify-between">
-                      <span className="text-sm font-semibold text-zinc-700">Total</span>
-                      <span className="font-display text-3xl text-zinc-900">{money(totalPrice)}</span>
-                    </div>
-                    <p className="text-[10px] leading-4 text-zinc-400">
-                      Your total is locked when your booking is confirmed.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void confirmBooking()}
-                    disabled={submitting || selectedEvent.seatsAvailable === 0}
-                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-amber-500 px-4 py-3.5 text-sm font-bold text-zinc-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-zinc-400"
-                  >
-                    {submitting ? (
-                      <LoaderCircle className="size-4 animate-spin" />
-                    ) : (
-                      <ArrowDownRight className="size-4" />
-                    )}
-                    {user ? "Confirm Booking" : "Sign in to book"}
-                  </button>
-                  <p className="text-center text-[10px] leading-4 text-zinc-400">
-                    Secure checkout · Your pass will appear in My Passes
-                  </p>
-                </>
-              ) : (
-                <div className="py-7 text-center">
-                  <span className="mx-auto grid size-12 place-items-center rounded-full bg-stone-100 text-zinc-400">
-                    <Ticket aria-hidden="true" className="size-5" />
-                  </span>
-                  <h3 className="mt-3 font-display text-lg text-zinc-800">Pick your pass</h3>
-                  <p className="mx-auto mt-1 max-w-48 text-xs leading-5 text-zinc-500">
-                    Choose an event to see your ticket total and checkout details.
-                  </p>
-                  <ChevronDown aria-hidden="true" className="mx-auto mt-4 size-4 text-amber-600" />
-                </div>
-              )}
-            </div>
-          </div>
-          <div className="mt-4 flex items-start gap-2 rounded-lg bg-amber-50 px-4 py-3 text-[11px] leading-5 text-amber-900">
-            <CalendarDays aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-            Plans change. You can cancel confirmed passes until the event begins.
-          </div>
-        </aside>
+        <CheckoutDrawer
+          selectedEvent={selectedEvent}
+          user={user}
+          tickets={tickets}
+          submitting={submitting}
+          confirmation={confirmation}
+          onTicketChange={changeTickets}
+          onConfirm={() => void confirmBooking()}
+        />
       </div>
     </div>
   );

@@ -47,7 +47,7 @@ export function LoginPage() {
       description="Sign in to pick up where you left off and keep every pass close."
       footer={
         <>
-          New to StagePass?{" "}
+          New to EventDesk?{" "}
           <Link to="/register" className="font-bold text-amber-800 hover:text-amber-600">
             Create an account
           </Link>
@@ -92,7 +92,7 @@ export function LoginPage() {
           className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 text-sm font-bold text-white transition hover:bg-zinc-800 disabled:cursor-wait disabled:opacity-70"
         >
           {submitting && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
-          Sign in to StagePass
+          Sign in to EventDesk
         </button>
       </form>
       <p className="mt-5 text-center text-[11px] leading-5 text-zinc-400">

@@ -55,7 +55,7 @@ afterAll(async () => {
   rmSync(`${databasePath}-journal`, { force: true });
 });
 
-it("seeds the StagePass demo accounts and events idempotently", async () => {
+it("seeds the EventDesk demo accounts and ten events idempotently", async () => {
   runSeed();
 
   const admin = await prisma.user.findUnique({
@@ -74,7 +74,10 @@ it("seeds the StagePass demo accounts and events idempotently", async () => {
   await expect(prisma.user.count()).resolves.toBe(2);
 
   const events = await prisma.event.findMany({ orderBy: { eventCode: "asc" } });
-  expect(events).toHaveLength(6);
+  expect(events).toHaveLength(10);
+  expect(events.filter(({ seatsAvailable }) => seatsAvailable === 0)).toHaveLength(2);
+  expect(events.filter(({ seatsAvailable }) => seatsAvailable > 0 && seatsAvailable <= 4)).toHaveLength(2);
+  expect(events.filter(({ seatsAvailable }) => seatsAvailable > 4)).toHaveLength(6);
   expect(events.map(({ eventCode, name, category, venue, dateTime, ticketPrice, seatsAvailable }) => ({
     eventCode,
     name,
@@ -137,6 +140,42 @@ it("seeds the StagePass demo accounts and events idempotently", async () => {
       dateTime: "2026-12-27T20:00:00.000Z",
       ticketPrice: 1200,
       seatsAvailable: 0
+    },
+    {
+      eventCode: "SP-2026-007",
+      name: "New Delhi Startup & Future Tech Expo",
+      category: "Tech",
+      venue: "Bharat Mandapam, New Delhi",
+      dateTime: "2027-01-08T09:00:00.000Z",
+      ticketPrice: 1799,
+      seatsAvailable: 300
+    },
+    {
+      eventCode: "SP-2026-008",
+      name: "Hyderabad Deccan Culinary Trails",
+      category: "Food",
+      venue: "HITEX Exhibition Centre, Hyderabad",
+      dateTime: "2027-01-16T12:30:00.000Z",
+      ticketPrice: 799,
+      seatsAvailable: 220
+    },
+    {
+      eventCode: "SP-2026-009",
+      name: "Mumbai Symphony Under the Stars",
+      category: "Music",
+      venue: "NCPA, Mumbai",
+      dateTime: "2027-01-22T19:00:00.000Z",
+      ticketPrice: 2499,
+      seatsAvailable: 3
+    },
+    {
+      eventCode: "SP-2026-010",
+      name: "New Delhi Winter Lights Music Festival",
+      category: "Music",
+      venue: "Jawaharlal Nehru Stadium, New Delhi",
+      dateTime: "2027-01-30T18:30:00.000Z",
+      ticketPrice: 999,
+      seatsAvailable: 0
     }
   ]);
 
@@ -147,7 +186,7 @@ it("seeds the StagePass demo accounts and events idempotently", async () => {
   runSeed();
 
   await expect(prisma.user.count()).resolves.toBe(2);
-  await expect(prisma.event.count()).resolves.toBe(6);
+  await expect(prisma.event.count()).resolves.toBe(10);
   await expect(
     prisma.event.findUniqueOrThrow({
       where: { eventCode: "SP-2026-001" },

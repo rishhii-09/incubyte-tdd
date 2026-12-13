@@ -13,6 +13,7 @@ import { ApiError } from "../api/apiClient";
 import { eventsApi } from "../api/events";
 import type { EventInput, EventRecord } from "../api/types";
 import { Notice } from "../components/Notice";
+import { formatINR } from "../utils/currency";
 
 interface EventDraft {
   eventCode: string;
@@ -42,7 +43,7 @@ function toLocalDateTime(value: string): string {
 }
 
 const dateLabel = (value: string) =>
-  new Intl.DateTimeFormat("en-US", {
+  new Intl.DateTimeFormat("en-IN", {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -309,7 +310,7 @@ export function AdminPage() {
             <label className="text-xs font-semibold text-zinc-700">
               Ticket price
               <span className="relative mt-2 block">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-zinc-400">$</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-zinc-400">₹</span>
                 <input
                   required
                   type="number"
@@ -402,7 +403,7 @@ export function AdminPage() {
                     </td>
                     <td className="px-4 py-4 text-xs text-zinc-500">{dateLabel(event.dateTime)}</td>
                     <td className="px-4 py-4 text-xs font-semibold text-zinc-800">
-                      ${event.ticketPrice.toFixed(2)}
+                      {formatINR(event.ticketPrice)}
                     </td>
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-2">

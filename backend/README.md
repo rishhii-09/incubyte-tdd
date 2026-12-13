@@ -1,6 +1,8 @@
-# Incubyte TDD Backend
+# EventDesk Backend
 
-Express and TypeScript API for event listings, authentication, and ticket bookings. Prisma persists data in SQLite.
+**ENTERPRISE & LIVE TICKETING**
+
+Express and TypeScript API for EventDesk event listings, authentication, and ticket bookings. Prisma persists data in SQLite.
 
 ## Overview and architecture
 
@@ -52,7 +54,7 @@ npm run seed
 | ADMIN | `admin@stagepass.com` | `Admin@123` |
 | USER | `priya@stagepass.com` | `User@123` |
 
-The seed also creates six upcoming events in the `Tech`, `Music`, `Design`, and `Food` categories, including low-seat and sold-out examples. Seeded passwords are for local development only.
+The seed also creates ten upcoming Indian events in the `Tech`, `Music`, `Design`, and `Food` categories, including low-seat and sold-out examples. Seeded passwords are for local development only.
 
 ## NPM scripts
 

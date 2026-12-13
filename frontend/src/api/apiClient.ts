@@ -1,6 +1,26 @@
-const TOKEN_KEY = "stagepass_token";
-export const USER_KEY = "stagepass_user";
-export const ROLE_KEY = "stagepass_role";
+const TOKEN_KEY = "eventdesk_token";
+export const USER_KEY = "eventdesk_user";
+export const ROLE_KEY = "eventdesk_role";
+
+const LEGACY_SESSION_KEYS = [
+  [TOKEN_KEY, "stagepass_token"],
+  [USER_KEY, "stagepass_user"],
+  [ROLE_KEY, "stagepass_role"]
+] as const;
+
+function migrateLegacySession(): void {
+  for (const [currentKey, legacyKey] of LEGACY_SESSION_KEYS) {
+    const legacyValue = window.localStorage.getItem(legacyKey);
+    if (legacyValue === null) {
+      continue;
+    }
+
+    if (window.localStorage.getItem(currentKey) === null) {
+      window.localStorage.setItem(currentKey, legacyValue);
+    }
+    window.localStorage.removeItem(legacyKey);
+  }
+}
 
 export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ?? "http://localhost:5000/api";
@@ -28,7 +48,7 @@ export async function apiRequest<T>(
     headers.set("Content-Type", "application/json");
   }
 
-  const token = window.localStorage.getItem(TOKEN_KEY);
+  const token = getAccessToken();
   if (token) {
     headers.set("Authorization", `Bearer ${token}`);
   }
@@ -55,13 +75,16 @@ export async function apiRequest<T>(
 }
 
 export function saveAccessToken(token: string): void {
+  migrateLegacySession();
   window.localStorage.setItem(TOKEN_KEY, token);
 }
 
 export function clearAccessToken(): void {
+  migrateLegacySession();
   window.localStorage.removeItem(TOKEN_KEY);
 }
 
 export function getAccessToken(): string | null {
+  migrateLegacySession();
   return window.localStorage.getItem(TOKEN_KEY);
 }
