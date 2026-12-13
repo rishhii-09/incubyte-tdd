@@ -329,17 +329,19 @@ Coverage was collected with `npm test -- --coverage` against the current source 
 ## 11. My AI Usage
 
 ### Tools
+- **Claude:** Used for upfront architectural planning, defining SOLID layer boundaries, designing the database schema, and mapping out TDD acceptance criteria and edge cases (`prompts/planning-claude.md`).
+- **GitHub Copilot (Chat & Inline Agent):** Used inside VS Code as the primary pair programmer for generating Jest/Supertest suites, implementing Express routes/services/repositories, building React + Tailwind UI components, and drafting documentation (`prompts/copilot-chat.md`, `.github/copilot-instructions.md`).
 
-GitHub Copilot Chat. The repository includes Copilot instructions and prompt/session records under `.github/` and `prompts/`.
+### How They Were Used
+- **Architecture & Planning (Claude):** Before writing application code, I used Claude to structure the backend into decoupled layers (`routes -> controllers -> services -> repositories -> Prisma/SQLite`) and list initial test cases for authentication, event management, and seat-concurrency rules.
+- **Test-First Implementation (GitHub Copilot):** For each feature slice, I prompted Copilot to generate failing Jest and Supertest integration tests first, verified the red failures in the terminal, and then implemented the minimal Express/Prisma logic to turn the suite green.
+- **Frontend & Documentation (GitHub Copilot):** Used Copilot to scaffold the React + TypeScript pages (Events Dashboard, Two-Step Checkout, My Bookings, Organizer Studio, and Analytics) with consistent INR (`en-IN`) formatting and responsive Tailwind layouts, as well as to compile the `README.md` API reference from the codebase.
 
-### How they were used
-
-AI assistance was used in prompt-driven iterations on the backend tests and implementation, frontend screens, refactoring, and project documentation. The repository's backend tests were written as part of a test-first workflow.
-
-### What I decided, checked or changed by hand
-
-Endpoint contracts and behavior were checked against the route, controller, service, repository, and validator code. The backend Jest/Supertest suite was run with coverage for this README. **Personal decisions and manual review details:** [TODO: describe the code/design choices you made and reviewed yourself.]
+### What I Decided, Checked, and Changed by Hand
+- **Architectural & Trade-off Decisions:** I chose a decoupled repository pattern so business rules in `services/` remain independent of Express HTTP objects and Prisma queries, and enforced transactional seat decrements (`prisma.$transaction`) to prevent overselling under concurrent requests.
+- **Manual Code & Contract Verification:** I reviewed every generated endpoint against Zod validators, HTTP status codes (`201`, `400`, `401`, `403`, `404`, `409`), and role guards (`USER` vs. `ADMIN`) to ensure no endpoint leaked sensitive fields or allowed privilege escalation during registration.
+- **End-to-End Testing & Debugging:** I manually ran the Jest/Supertest suite with coverage (`88.82%` statements), seeded local demo data (`npm run seed`), and walked through every user and admin flow in the browser to capture the screenshots in `screenshots/` and fix UI edge cases (such as sold-out button states and booking cancellation guards).
 
 ### Reflection
-
-[TODO: describe what you learned from using AI, what you would change in your workflow, and what you verified independently.]
+- **Impact on Workflow:** Combining Claude for structured upfront planning with GitHub Copilot for in-editor TDD execution significantly accelerated development speed while keeping the codebase modular.
+- **Key Takeaway:** AI excels at boilerplate, test scaffolding, and surfacing edge cases (like invalid ticket quantities or date-range ordering), but generated code still requires strict human review—especially around transaction boundaries, error status consistency, and verifying that documentation matches the actual implementation.
