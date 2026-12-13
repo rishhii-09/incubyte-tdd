@@ -1,5 +1,7 @@
 import {
+  ArrowLeft,
   ArrowDownRight,
+  ArrowRight,
   CalendarDays,
   CheckCircle2,
   ChevronDown,
@@ -71,6 +73,7 @@ export function CheckoutDrawer({
   onConfirm
 }: CheckoutDrawerProps) {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("UPI");
+  const [step, setStep] = useState<"summary" | "payment">("summary");
   const [upiId, setUpiId] = useState(
     () => `${user?.email.split("@")[0] || "rishipatel092005"}@okaxis`
   );
@@ -114,10 +117,10 @@ export function CheckoutDrawer({
               <div className="rounded-xl border border-[#E05A47]/30 bg-[#E05A47]/10 p-4">
                 <CheckCircle2 aria-hidden="true" className="size-8 text-[#B83B2A]" />
                 <h3 className="mt-3 font-display text-xl text-slate-950">
-                  Payment Successful &amp; Booking Confirmed
+                  Booking Confirmed
                 </h3>
                 <p className="mt-1 text-xs leading-5 text-slate-700">
-                  Booking reference and event details are available below.
+                  Your booking and payment method are recorded below.
                 </p>
                 <p className="mt-2 text-[10px] leading-4 text-[#B83B2A]">
                   Demo checkout only — no payment was charged.
@@ -151,61 +154,105 @@ export function CheckoutDrawer({
                 </p>
               )}
               <Link
-                to="/profile"
+                to="/my-passes"
                 className="flex w-full items-center justify-center rounded-lg bg-[#E05A47] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#C84B39]"
               >
-                View Booking Receipt
+                View My Bookings
               </Link>
             </div>
           ) : selectedEvent ? (
-            <>
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">SELECTED EVENT</p>
-                <h3 className="mt-1 font-display text-xl leading-tight text-slate-950">{selectedEvent.name}</h3>
-                <p className="mt-1 text-xs text-slate-600">
-                  {selectedEvent.venue} · {dateLabel(selectedEvent.dateTime)}
-                </p>
-              </div>
-              {user && (
-                <div className="rounded-lg border border-slate-200 bg-[#F3F4F8] p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">ATTENDEE</p>
-                  <p className="mt-2 flex items-center gap-2 text-xs font-semibold text-slate-800">
-                    <UserRound aria-hidden="true" className="size-3.5 text-[#B83B2A]" />
-                    {user.name}
-                  </p>
-                  <p className="mt-1 flex items-center gap-2 text-xs text-slate-600">
-                    <Mail aria-hidden="true" className="size-3.5 text-[#B83B2A]" />
-                    {user.email}
-                  </p>
-                </div>
-              )}
-              <div className="flex items-center justify-between rounded-lg bg-[#F3F4F8] p-3">
+            step === "summary" ? (
+              <div className="space-y-5">
                 <div>
-                  <p className="text-xs font-semibold text-slate-800">Tickets</p>
-                  <p className="mt-0.5 text-[10px] text-slate-500">Up to {selectedEvent.seatsAvailable} available</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">SELECTED EVENT</p>
+                  <h3 className="mt-1 font-display text-xl leading-tight text-slate-950">{selectedEvent.name}</h3>
+                  <p className="mt-1 text-xs text-slate-600">
+                    {selectedEvent.venue} · {dateLabel(selectedEvent.dateTime)}
+                  </p>
                 </div>
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    aria-label="Remove one ticket"
-                    disabled={tickets <= 1}
-                    onClick={() => onTicketChange(tickets - 1)}
-                    className="grid size-8 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 disabled:opacity-40"
-                  >
-                    <Minus aria-hidden="true" className="size-3.5" />
-                  </button>
-                  <span aria-live="polite" className="w-5 text-center text-sm font-bold text-slate-950">{tickets}</span>
-                  <button
-                    type="button"
-                    aria-label="Add one ticket"
-                    disabled={tickets >= selectedEvent.seatsAvailable}
-                    onClick={() => onTicketChange(tickets + 1)}
-                    className="grid size-8 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 disabled:opacity-40"
-                  >
-                    <Plus aria-hidden="true" className="size-3.5" />
-                  </button>
+                {user && (
+                  <div className="rounded-lg border border-slate-200 bg-[#F3F4F8] p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">ATTENDEE</p>
+                    <p className="mt-2 flex items-center gap-2 text-xs font-semibold text-slate-800">
+                      <UserRound aria-hidden="true" className="size-3.5 text-[#B83B2A]" />
+                      {user.name}
+                    </p>
+                    <p className="mt-1 flex items-center gap-2 text-xs text-slate-600">
+                      <Mail aria-hidden="true" className="size-3.5 text-[#B83B2A]" />
+                      {user.email}
+                    </p>
+                  </div>
+                )}
+                <div className="flex items-center justify-between rounded-lg bg-[#F3F4F8] p-3">
+                  <div>
+                    <p className="text-xs font-semibold text-slate-800">Tickets</p>
+                    <p className="mt-0.5 text-[10px] text-slate-500">Up to {selectedEvent.seatsAvailable} available</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      aria-label="Remove one ticket"
+                      disabled={tickets <= 1}
+                      onClick={() => onTicketChange(tickets - 1)}
+                      className="grid size-8 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 disabled:opacity-40"
+                    >
+                      <Minus aria-hidden="true" className="size-3.5" />
+                    </button>
+                    <span aria-live="polite" className="w-5 text-center text-sm font-bold text-slate-950">{tickets}</span>
+                    <button
+                      type="button"
+                      aria-label="Add one ticket"
+                      disabled={tickets >= selectedEvent.seatsAvailable}
+                      onClick={() => onTicketChange(tickets + 1)}
+                      className="grid size-8 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 disabled:opacity-40"
+                    >
+                      <Plus aria-hidden="true" className="size-3.5" />
+                    </button>
+                  </div>
                 </div>
+                <div className="space-y-2 border-t border-dashed border-slate-200 pt-4">
+                  <div className="flex justify-between gap-3 text-xs text-slate-600">
+                    <span>Base Ticket ({formatINR(selectedEvent.ticketPrice)} × {tickets})</span>
+                    <span>{formatINR(totalPrice)}</span>
+                  </div>
+                  <div className="flex justify-between gap-3 text-xs text-slate-600">
+                    <span>Convenience Fee</span>
+                    <span>₹0.00 (Waived)</span>
+                  </div>
+                  <div className="flex items-end justify-between border-t border-slate-100 pt-3">
+                    <span className="text-sm font-semibold text-slate-700">Total Payable</span>
+                    <span className="font-display text-3xl text-slate-950">{formatINR(totalPrice)}</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={selectedEvent.seatsAvailable === 0 || eventStarted}
+                  onClick={() => setStep("payment")}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#E05A47] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#C84B39] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+                >
+                  Proceed to Payment <ArrowRight aria-hidden="true" className="size-4" />
+                </button>
               </div>
+            ) : (
+              <div className="space-y-5">
+                <button
+                  type="button"
+                  onClick={() => setStep("summary")}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 transition hover:text-slate-950"
+                >
+                  <ArrowLeft aria-hidden="true" className="size-3.5" />
+                  Back
+                </button>
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-[#F3F4F8] p-3">
+                  <div className="min-w-0">
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-[#B83B2A]">ORDER SUMMARY</p>
+                    <p className="mt-1 truncate text-xs font-semibold text-slate-800">{selectedEvent.name}</p>
+                    <p className="mt-0.5 text-[10px] text-slate-500">{tickets} ticket{tickets === 1 ? "" : "s"}</p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-slate-900">
+                    {formatINR(totalPrice)}
+                  </span>
+                </div>
               <fieldset className="space-y-3">
                 <legend className="text-xs font-semibold text-slate-800">Payment Method</legend>
                 <div role="radiogroup" aria-label="Payment Method" className="grid grid-cols-3 gap-2">
@@ -286,25 +333,6 @@ export function CheckoutDrawer({
                 )}
                 {paymentError && <p role="alert" className="text-xs text-[#B83B2A]">{paymentError}</p>}
               </fieldset>
-              <div className="space-y-2 border-t border-dashed border-slate-200 pt-4">
-                <div className="flex justify-between gap-3 text-xs text-slate-600">
-                  <span>Base Ticket ({formatINR(selectedEvent.ticketPrice)} × {tickets})</span>
-                  <span>{formatINR(totalPrice)}</span>
-                </div>
-                <div className="flex justify-between gap-3 text-xs text-slate-600">
-                  <span>Convenience Fee</span>
-                  <span className="whitespace-nowrap">₹0.00 (Waived)</span>
-                </div>
-                <div className="flex items-end justify-between border-t border-slate-100 pt-3">
-                  <span className="text-sm font-semibold text-slate-700">Total Payable</span>
-                  <span className="font-display text-3xl text-slate-950">
-                    {formatINR(totalPrice)}
-                  </span>
-                </div>
-                <p className="text-[10px] leading-4 text-slate-500">
-                  Total is fixed at the displayed ticket price when booking is confirmed.
-                </p>
-              </div>
               <button
                 type="button"
                 onClick={confirmPayment}
@@ -321,12 +349,13 @@ export function CheckoutDrawer({
                 ) : (
                   <ArrowDownRight aria-hidden="true" className="size-4" />
                 )}
-                {user ? `Confirm & Pay ${formatINR(totalPrice)}` : "Sign in to book"}
+                {user ? `Pay ${formatINR(totalPrice)} & Confirm Booking` : "Sign in to book"}
               </button>
               <p className="text-center text-[10px] leading-4 text-slate-500">
-                Demo checkout · Your booking appears in My Profile and My Bookings
+                Demo checkout · No payment is charged
               </p>
-            </>
+              </div>
+            )
           ) : (
             <div className="py-7 text-center">
               <span className="mx-auto grid size-12 place-items-center rounded-full bg-slate-100 text-slate-400">

@@ -1,13 +1,15 @@
 import {
+  useEffect,
   useState,
   type ReactNode
 } from "react";
 import { authApi } from "../api/auth";
 import {
-  clearAccessToken,
+  clearStoredSession,
   getAccessToken,
   ROLE_KEY,
   saveAccessToken,
+  SESSION_EXPIRED_EVENT,
   USER_KEY
 } from "../api/apiClient";
 import type { User } from "../api/types";
@@ -52,6 +54,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(readStoredUser);
   const [token, setToken] = useState<string | null>(getAccessToken);
 
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      setUser(null);
+      setToken(null);
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    return () =>
+      window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+  }, []);
+
   const acceptSession = (nextUser: User, nextToken: string) => {
     saveAccessToken(nextToken);
     window.localStorage.setItem(USER_KEY, JSON.stringify(nextUser));
@@ -71,9 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = () => {
-    clearAccessToken();
-    window.localStorage.removeItem(USER_KEY);
-    window.localStorage.removeItem(ROLE_KEY);
+    clearStoredSession();
     setUser(null);
     setToken(null);
   };

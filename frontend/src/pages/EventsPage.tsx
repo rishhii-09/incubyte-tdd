@@ -405,7 +405,7 @@ export function EventsPage() {
         </section>
 
         <CheckoutDrawer
-          key={user?.id ?? "guest"}
+          key={`${user?.id ?? "guest"}-${selectedEvent?.id ?? "none"}`}
           selectedEvent={selectedEvent}
           eventStarted={selectedEvent ? eventHasStarted(selectedEvent.dateTime) : false}
           user={user}

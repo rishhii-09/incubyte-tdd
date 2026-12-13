@@ -1,6 +1,7 @@
 const TOKEN_KEY = "eventdesk_token";
 export const USER_KEY = "eventdesk_user";
 export const ROLE_KEY = "eventdesk_role";
+export const SESSION_EXPIRED_EVENT = "eventdesk:session-expired";
 
 const LEGACY_SESSION_KEYS = [
   [TOKEN_KEY, "stagepass_token"],
@@ -35,6 +36,23 @@ export class ApiError extends Error {
   }
 }
 
+let redirectingAfterSessionExpiry = false;
+
+export function clearStoredSession(): void {
+  clearAccessToken();
+  window.localStorage.removeItem(USER_KEY);
+  window.localStorage.removeItem(ROLE_KEY);
+}
+
+function handleExpiredSession(): void {
+  clearStoredSession();
+  window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+  if (!redirectingAfterSessionExpiry && window.location.pathname !== "/login") {
+    redirectingAfterSessionExpiry = true;
+    window.location.replace("/login");
+  }
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
@@ -62,12 +80,27 @@ export async function apiRequest<T>(
     return undefined as T;
   }
 
-  const payload: unknown = await response.json();
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch (error) {
+    if (response.status === 401) {
+      handleExpiredSession();
+      throw new ApiError("Your session has expired. Please sign in again.", 401);
+    }
+    throw error;
+  }
   if (!response.ok) {
     const message =
       isRecord(payload) && typeof payload.message === "string"
         ? payload.message
         : "The request could not be completed.";
+    if (
+      response.status === 401 ||
+      message.toLowerCase().includes("invalid or expired token")
+    ) {
+      handleExpiredSession();
+    }
     throw new ApiError(message, response.status);
   }
 
