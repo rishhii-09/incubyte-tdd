@@ -1,3 +1,4 @@
+import type { User } from "@prisma/client";
 import { compare, hash } from "bcryptjs";
 import jwt, { JsonWebTokenError } from "jsonwebtoken";
 import { AppError } from "../errors/app-error";
@@ -5,12 +6,7 @@ import { mapPrismaError } from "../errors/prisma-error";
 import { userRepository } from "../repositories/user.repository";
 import type { LoginInput, RegisterInput } from "../validators/auth.validators";
 
-type PublicUser = {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-};
+type PublicUser = Pick<User, "id" | "name" | "email" | "role">;
 
 export type AuthTokenPayload = {
   id: string;
@@ -28,7 +24,7 @@ const jwtSecret = (): string => {
   throw new Error("JWT_SECRET must be configured");
 };
 
-const toPublicUser = ({ id, name, email, role }: PublicUser): PublicUser => ({
+const toPublicUser = ({ id, name, email, role }: User): PublicUser => ({
   id,
   name,
   email,
@@ -75,20 +71,18 @@ export const authService = {
 
     const publicUser = toPublicUser(user);
     return { user: publicUser, token: createToken(publicUser) };
-  },
-
-  verifyAccessToken(token: string): AuthTokenPayload {
-    const payload = jwt.verify(token, jwtSecret());
-    if (
-      typeof payload === "string" ||
-      typeof payload.sub !== "string" ||
-      (payload.role !== "USER" && payload.role !== "ADMIN")
-    ) {
-      throw new JsonWebTokenError("Invalid token payload");
-    }
-
-    return { id: payload.sub, role: payload.role };
   }
 };
 
-export const verifyAccessToken = authService.verifyAccessToken;
+export function verifyAccessToken(token: string): AuthTokenPayload {
+  const payload = jwt.verify(token, jwtSecret());
+  if (
+    typeof payload === "string" ||
+    typeof payload.sub !== "string" ||
+    (payload.role !== "USER" && payload.role !== "ADMIN")
+  ) {
+    throw new JsonWebTokenError("Invalid token payload");
+  }
+
+  return { id: payload.sub, role: payload.role };
+}

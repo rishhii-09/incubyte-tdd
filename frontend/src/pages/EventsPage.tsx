@@ -7,7 +7,7 @@ import {
   Search,
   Ticket
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { BookingConfirmation } from "../components/CheckoutDrawer";
 import { CheckoutDrawer } from "../components/CheckoutDrawer";
@@ -110,26 +110,24 @@ export function EventsPage() {
 
   const eventHasStarted = (dateTime: string) => Date.parse(dateTime) <= now;
 
-  const filteredEvents = useMemo(() => {
-    const phrase = search.trim().toLowerCase();
-    const cap = maxPrice === "" ? null : Number(maxPrice);
-    return events.filter((event) => {
-      const matchesPhrase =
-        phrase.length === 0 ||
-        event.name.toLowerCase().includes(phrase) ||
-        event.venue.toLowerCase().includes(phrase);
-      const day = new Date(event.dateTime).toISOString().slice(0, 10);
-      return (
-        matchesPhrase &&
-        categoryMatches(event.category, category) &&
-        (city === "All Cities" ||
-          event.venue.toLowerCase().includes(city.toLowerCase())) &&
-        (!fromDate || day >= fromDate) &&
-        (!toDate || day <= toDate) &&
-        (cap === null || event.ticketPrice <= cap)
-      );
-    });
-  }, [category, city, events, fromDate, maxPrice, search, toDate]);
+  const phrase = search.trim().toLowerCase();
+  const cap = maxPrice === "" ? null : Number(maxPrice);
+  const filteredEvents = events.filter((event) => {
+    const matchesPhrase =
+      phrase.length === 0 ||
+      event.name.toLowerCase().includes(phrase) ||
+      event.venue.toLowerCase().includes(phrase);
+    const day = new Date(event.dateTime).toISOString().slice(0, 10);
+    return (
+      matchesPhrase &&
+      categoryMatches(event.category, category) &&
+      (city === "All Cities" ||
+        event.venue.toLowerCase().includes(city.toLowerCase())) &&
+      (!fromDate || day >= fromDate) &&
+      (!toDate || day <= toDate) &&
+      (cap === null || event.ticketPrice <= cap)
+    );
+  });
 
   const chooseEvent = (event: EventRecord) => {
     setSelectedEvent(event);

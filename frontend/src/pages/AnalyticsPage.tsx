@@ -7,7 +7,7 @@ import {
   UsersRound,
   type LucideIcon
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { eventsApi } from "../api/events";
 import type { EventRecord } from "../api/types";
 import { Notice } from "../components/Notice";
@@ -69,39 +69,36 @@ export function AnalyticsPage() {
     };
   }, []);
 
-  const metrics = useMemo(() => {
-    const totalCapacity = events.reduce((sum, event) => sum + event.totalSeats, 0);
-    const seatsSold = events.reduce(
+  const totalCapacity = events.reduce((sum, event) => sum + event.totalSeats, 0);
+  const seatsSold = events.reduce(
+    (sum, event) => sum + Math.max(0, event.totalSeats - event.seatsAvailable),
+    0
+  );
+  const projectedRevenue = events.reduce(
+    (sum, event) => sum + event.totalSeats * event.ticketPrice,
+    0
+  );
+  const categories = EVENT_CATEGORIES.map((category) => {
+    const matchingEvents = events.filter((event) => event.category === category);
+    const capacity = matchingEvents.reduce((sum, event) => sum + event.totalSeats, 0);
+    const sold = matchingEvents.reduce(
       (sum, event) => sum + Math.max(0, event.totalSeats - event.seatsAvailable),
       0
     );
-    const projectedRevenue = events.reduce(
-      (sum, event) => sum + event.totalSeats * event.ticketPrice,
-      0
-    );
-    const categories = EVENT_CATEGORIES.map((category) => {
-      const matchingEvents = events.filter((event) => event.category === category);
-      const capacity = matchingEvents.reduce((sum, event) => sum + event.totalSeats, 0);
-      const sold = matchingEvents.reduce(
-        (sum, event) => sum + Math.max(0, event.totalSeats - event.seatsAvailable),
-        0
-      );
-      return {
-        category,
-        capacity,
-        sold,
-        occupancy: capacity === 0 ? 0 : Math.round((sold / capacity) * 100)
-      };
-    });
-
     return {
-      totalCapacity,
-      seatsSold,
-      occupancy: totalCapacity === 0 ? 0 : Math.round((seatsSold / totalCapacity) * 100),
-      projectedRevenue,
-      categories
+      category,
+      capacity,
+      sold,
+      occupancy: capacity === 0 ? 0 : Math.round((sold / capacity) * 100)
     };
-  }, [events]);
+  });
+  const metrics = {
+    totalCapacity,
+    seatsSold,
+    occupancy: totalCapacity === 0 ? 0 : Math.round((seatsSold / totalCapacity) * 100),
+    projectedRevenue,
+    categories
+  };
 
   return (
     <div className="space-y-8">

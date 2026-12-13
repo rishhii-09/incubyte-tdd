@@ -13,16 +13,20 @@ export const authenticate: RequestHandler = (request, _response, next) => {
     return;
   }
 
+  let user: AuthTokenPayload;
   try {
-    request.auth = verifyAccessToken(match[1]);
-    next();
+    user = verifyAccessToken(match[1]);
   } catch (error) {
     if (error instanceof JsonWebTokenError) {
       next(new AppError(401, "Invalid or expired token"));
       return;
     }
     next(error);
+    return;
   }
+
+  request.auth = user;
+  next();
 };
 
 export const requireAdmin: RequestHandler = (request, _response, next) => {

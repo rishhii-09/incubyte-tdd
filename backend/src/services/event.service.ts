@@ -30,26 +30,26 @@ export const eventService = {
   },
 
   async update(id: string, input: EventInput) {
-    try {
-      const current = await eventRepository.findById(id);
-      if (!current) {
-        throw new AppError(404, "Event not found");
-      }
+    const current = await eventRepository.findById(id);
+    if (!current) {
+      throw new AppError(404, "Event not found");
+    }
 
-      const seatsAlreadySold = Math.max(
-        0,
-        current.totalSeats - current.seatsAvailable
+    const seatsAlreadySold = Math.max(
+      0,
+      current.totalSeats - current.seatsAvailable
+    );
+    const minimumCapacity = seatsAlreadySold + input.seatsAvailable;
+    const totalSeats =
+      input.totalSeats ?? Math.max(current.totalSeats, minimumCapacity);
+    if (totalSeats < minimumCapacity) {
+      throw new AppError(
+        400,
+        "totalSeats cannot be less than seats sold plus seatsAvailable"
       );
-      const minimumCapacity = seatsAlreadySold + input.seatsAvailable;
-      const totalSeats =
-        input.totalSeats ?? Math.max(current.totalSeats, minimumCapacity);
-      if (totalSeats < minimumCapacity) {
-        throw new AppError(
-          400,
-          "totalSeats cannot be less than seats sold plus seatsAvailable"
-        );
-      }
+    }
 
+    try {
       return await eventRepository.update(id, { ...input, totalSeats });
     } catch (error) {
       throw mapPrismaError(error, {

@@ -9,7 +9,7 @@ import {
   X,
   type LucideIcon
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { ApiError } from "../api/apiClient";
 import { bookingsApi } from "../api/bookings";
 import type { BookingRecord } from "../api/types";
@@ -113,30 +113,18 @@ export function ProfilePage() {
     };
   }, []);
 
-  const activePasses = useMemo(
-    () =>
-      bookings.filter(
-        (booking) =>
-          booking.status === "CONFIRMED" &&
-          Boolean(
-            booking.event &&
-              Date.parse(booking.event.dateTime) > now
-          )
-      ).length,
-    [bookings, now]
-  );
-  const cancelledBookings = useMemo(
-    () => bookings.filter((booking) => booking.status === "CANCELLED").length,
-    [bookings]
-  );
-  const totalSpent = useMemo(
-    () =>
-      bookings.reduce(
-        (sum, booking) =>
-          booking.status === "CONFIRMED" ? sum + booking.totalPrice : sum,
-        0
-      ),
-    [bookings]
+  const activePasses = bookings.filter(
+    (booking) =>
+      booking.status === "CONFIRMED" &&
+      Boolean(booking.event && Date.parse(booking.event.dateTime) > now)
+  ).length;
+  const cancelledBookings = bookings.filter(
+    (booking) => booking.status === "CANCELLED"
+  ).length;
+  const totalSpent = bookings.reduce(
+    (sum, booking) =>
+      booking.status === "CONFIRMED" ? sum + booking.totalPrice : sum,
+    0
   );
 
   const cancelBooking = async (booking: BookingRecord) => {
