@@ -16,7 +16,7 @@ export function Notice({ kind, children }: NoticeProps) {
       className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-sm ${
         isSuccess
           ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-          : "border-rose-200 bg-rose-50 text-rose-800"
+          : "border-[#E05A47]/30 bg-[#E05A47]/10 text-[#B83B2A]"
       }`}
     >
       <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />

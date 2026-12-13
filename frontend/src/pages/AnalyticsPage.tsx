@@ -25,14 +25,14 @@ interface MetricCardProps {
 
 function MetricCard({ label, value, detail, icon: Icon }: MetricCardProps) {
   return (
-    <article className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+    <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">{label}</p>
-          <p className="mt-3 font-display text-3xl tracking-tight text-emerald-950">{value}</p>
-          <p className="mt-1 text-xs text-stone-500">{detail}</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+          <p className="mt-3 font-display text-3xl tracking-tight text-slate-950">{value}</p>
+          <p className="mt-1 text-xs text-slate-500">{detail}</p>
         </div>
-        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-800">
+        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#E05A47]/10 text-[#B83B2A]">
           <Icon aria-hidden="true" className="size-5" />
         </span>
       </div>
@@ -105,14 +105,14 @@ export function AnalyticsPage() {
 
   return (
     <div className="space-y-8">
-      <header className="border-b border-stone-200 pb-6">
-        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-800">
+      <header className="border-b border-slate-200 pb-6">
+        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#B83B2A]">
           BUSINESS INTELLIGENCE
         </p>
-        <h1 className="mt-2 font-display text-4xl tracking-tight text-emerald-950">
+        <h1 className="mt-2 font-display text-4xl tracking-tight text-slate-950">
           Analytics &amp; Reports
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-stone-600">
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
           Live ticket inventory, occupancy, and revenue outlook across your upcoming events.
         </p>
       </header>
@@ -133,14 +133,14 @@ export function AnalyticsPage() {
                 })
                 .finally(() => setLoading(false));
             }}
-            className="rounded-lg bg-[#0F5132] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B3B24]"
+            className="rounded-lg bg-[#E05A47] px-4 py-2 text-xs font-semibold text-white hover:bg-[#C84B39]"
           >
             Try again
           </button>
         </div>
       ) : loading ? (
-        <div className="grid min-h-56 place-items-center rounded-xl border border-stone-200 bg-white">
-          <LoaderCircle aria-label="Loading analytics" className="size-7 animate-spin text-emerald-700" />
+        <div className="grid min-h-56 place-items-center rounded-xl border border-slate-200 bg-white">
+          <LoaderCircle aria-label="Loading analytics" className="size-7 animate-spin text-[#E05A47]" />
         </div>
       ) : (
         <>
@@ -171,27 +171,27 @@ export function AnalyticsPage() {
             />
           </section>
 
-          <section className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-lg bg-emerald-50 text-emerald-800">
+              <span className="grid size-10 place-items-center rounded-lg bg-[#E05A47]/10 text-[#B83B2A]">
                 <BarChart3 aria-hidden="true" className="size-5" />
               </span>
               <div>
-                <h2 className="font-display text-xl text-emerald-950">Category seat fill</h2>
-                <p className="mt-0.5 text-xs text-stone-500">Confirmed seat occupancy by event category</p>
+                <h2 className="font-display text-xl text-slate-950">Category seat fill</h2>
+                <p className="mt-0.5 text-xs text-slate-500">Confirmed seat occupancy by event category</p>
               </div>
             </div>
             <div className="mt-6 space-y-5">
               {metrics.categories.map(({ category, capacity, sold, occupancy }) => (
                 <div key={category}>
                   <div className="mb-2 flex items-center justify-between gap-3 text-xs">
-                    <span className="font-semibold text-stone-800">{category}</span>
-                    <span className="text-stone-500">
+                    <span className="font-semibold text-slate-800">{category}</span>
+                    <span className="text-slate-500">
                       {numberFormat.format(sold)} / {numberFormat.format(capacity)} seats · {occupancy}%
                     </span>
                   </div>
                   <div
-                    className="h-2.5 overflow-hidden rounded-full bg-stone-100"
+                    className="h-2.5 overflow-hidden rounded-full bg-slate-100"
                     role="progressbar"
                     aria-label={`${category} occupancy`}
                     aria-valuemin={0}
@@ -199,7 +199,7 @@ export function AnalyticsPage() {
                     aria-valuenow={occupancy}
                   >
                     <div
-                      className="h-full rounded-full bg-emerald-700 transition-[width]"
+                      className="h-full rounded-full bg-[#E05A47] transition-[width]"
                       style={{ width: `${occupancy}%` }}
                     />
                   </div>

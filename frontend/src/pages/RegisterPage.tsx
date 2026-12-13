@@ -35,13 +35,13 @@ export function RegisterPage() {
 
   return (
     <AuthFrame
-      eyebrow="Make room for more"
-      title="Get your pass."
-      description="One account for the concerts, conversations, and nights worth remembering."
+      eyebrow="CREATE ACCOUNT"
+      title="Create your EventDesk account"
+      description="Register to book events, manage digital passes, and review your booking history."
       footer={
         <>
           Already have an account?{" "}
-          <Link to="/login" className="font-bold text-emerald-800 hover:text-emerald-700">
+          <Link to="/login" className="font-bold text-[#B83B2A] hover:text-[#C84B39]">
             Sign in
           </Link>
         </>
@@ -49,10 +49,10 @@ export function RegisterPage() {
     >
       {error && <div className="mb-5"><Notice kind="error">{error}</Notice></div>}
       <form className="space-y-4" onSubmit={(event) => void handleSubmit(event)}>
-        <label className="block text-xs font-semibold text-zinc-700">
+        <label className="block text-xs font-semibold text-slate-700">
           Your name
           <span className="relative mt-2 block">
-            <UserRound aria-hidden="true" className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
+            <UserRound aria-hidden="true" className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               autoComplete="name"
@@ -60,30 +60,30 @@ export function RegisterPage() {
               maxLength={100}
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="How should we call you?"
-              className="h-12 w-full rounded-lg border border-stone-200 bg-white pl-10 pr-3 text-sm font-normal outline-none transition placeholder:text-zinc-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
+              placeholder="Your full name"
+              className="h-12 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-3 text-sm font-normal outline-none transition placeholder:text-slate-400 focus:border-[#E05A47] focus:ring-2 focus:ring-[#E05A47]/15"
             />
           </span>
         </label>
-        <label className="block text-xs font-semibold text-zinc-700">
+        <label className="block text-xs font-semibold text-slate-700">
           Email address
           <span className="relative mt-2 block">
-            <Mail aria-hidden="true" className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
+            <Mail aria-hidden="true" className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
             <input
               type="email"
               autoComplete="email"
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@example.com"
-              className="h-12 w-full rounded-lg border border-stone-200 bg-white pl-10 pr-3 text-sm font-normal outline-none transition placeholder:text-zinc-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
+              placeholder="name@example.com"
+              className="h-12 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-3 text-sm font-normal outline-none transition placeholder:text-slate-400 focus:border-[#E05A47] focus:ring-2 focus:ring-[#E05A47]/15"
             />
           </span>
         </label>
-        <label className="block text-xs font-semibold text-zinc-700">
+        <label className="block text-xs font-semibold text-slate-700">
           Password
           <span className="relative mt-2 block">
-            <LockKeyhole aria-hidden="true" className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
+            <LockKeyhole aria-hidden="true" className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
             <input
               type="password"
               autoComplete="new-password"
@@ -93,21 +93,21 @@ export function RegisterPage() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               placeholder="At least 8 characters"
-              className="h-12 w-full rounded-lg border border-stone-200 bg-white pl-10 pr-3 text-sm font-normal outline-none transition placeholder:text-zinc-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
+              className="h-12 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-3 text-sm font-normal outline-none transition placeholder:text-slate-400 focus:border-[#E05A47] focus:ring-2 focus:ring-[#E05A47]/15"
             />
           </span>
         </label>
         <button
           type="submit"
           disabled={submitting}
-          className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#0F5132] text-sm font-bold text-white transition hover:bg-[#0B3B24] disabled:cursor-wait disabled:opacity-70"
+          className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#E05A47] text-sm font-bold text-white transition hover:bg-[#C84B39] disabled:cursor-wait disabled:opacity-70"
         >
           {submitting && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
           Create your account
         </button>
       </form>
       <p className="mt-5 text-center text-[11px] leading-5 text-zinc-400">
-        By joining, you agree to keep the good energy going.
+        Your account stores your profile and booking records.
       </p>
     </AuthFrame>
   );
