@@ -4,7 +4,7 @@ EventDesk is a full-stack event discovery and ticket-booking application for Ind
 
 ## Live Demo
 
-- **Frontend App:** https://incubyte-tdd-2.onrender.com
+- **live URL :** https://incubyte-tdd-2.onrender.com
   
 ## Table of Contents
 
