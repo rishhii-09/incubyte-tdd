@@ -1,29 +1,24 @@
 import {
   CalendarDays,
   Check,
-  CircleDollarSign,
   LoaderCircle,
+  MapPin,
   Pencil,
   Plus,
   RefreshCw,
-  Trash2,
-  Users,
-  X,
-  type LucideIcon
+  Trash2
 } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { Fragment, useCallback, useEffect, useState, type FormEvent } from "react";
 import { ApiError } from "../api/apiClient";
 import { eventsApi } from "../api/events";
 import type { EventInput, EventRecord } from "../api/types";
 import { Notice } from "../components/Notice";
 import { formatINR } from "../utils/currency";
-import { EVENT_CITIES } from "../utils/event-cities";
 
 interface EventDraft {
   eventCode: string;
   name: string;
   venue: string;
-  city: string;
   category: string;
   dateTime: string;
   ticketPrice: string;
@@ -31,21 +26,18 @@ interface EventDraft {
   seatsAvailable: string;
 }
 
-interface MetricCardProps {
-  label: string;
-  value: string;
-  detail: string;
-  icon: LucideIcon;
-}
-
 const CATEGORIES = ["Tech", "Music", "Design", "Food"] as const;
-const DEFAULT_CITY = EVENT_CITIES[0];
+const CATEGORY_STYLES: Record<string, string> = {
+  Tech: "bg-blue-100 text-blue-700",
+  Music: "bg-purple-100 text-purple-700",
+  Design: "bg-emerald-100 text-emerald-700",
+  Food: "bg-amber-100 text-amber-800"
+};
 
 const emptyDraft: EventDraft = {
   eventCode: "",
   name: "",
   venue: "",
-  city: DEFAULT_CITY,
   category: CATEGORIES[0],
   dateTime: "",
   ticketPrice: "",
@@ -54,14 +46,18 @@ const emptyDraft: EventDraft = {
 };
 
 const inputClass =
-  "mt-1.5 h-9 w-full rounded-md border border-slate-600 bg-[#253446] px-3 text-xs font-normal text-slate-100 outline-none placeholder:text-slate-400 focus:border-[#E05A47] focus:ring-2 focus:ring-[#E05A47]/20 disabled:cursor-not-allowed disabled:opacity-60";
+  "mt-1.5 h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-[#E05A47] focus:ring-2 focus:ring-[#E05A47]/15 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500";
 
-const dateLabel = (value: string) =>
-  new Intl.DateTimeFormat("en-IN", {
+function dateTimeLabel(value: string): string {
+  return new Intl.DateTimeFormat("en-IN", {
+    weekday: "short",
     day: "numeric",
     month: "short",
-    year: "numeric"
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
   }).format(new Date(value));
+}
 
 function toLocalDateTime(value: string): string {
   const date = new Date(value);
@@ -70,21 +66,17 @@ function toLocalDateTime(value: string): string {
     .slice(0, 16);
 }
 
-function splitVenue(venue: string): { venue: string; city: string } {
-  const parts = venue.split(",");
-  if (parts.length < 2) {
-    return { venue, city: DEFAULT_CITY };
-  }
-  const city = parts.pop()?.trim() ?? DEFAULT_CITY;
-  return { venue: parts.join(",").trim(), city };
-}
-
 function toEventInput(draft: EventDraft): EventInput {
   const dateTime = new Date(draft.dateTime);
+  const ticketPrice = Number(draft.ticketPrice);
   const totalSeats = Number(draft.totalSeats);
   const seatsAvailable = Number(draft.seatsAvailable);
+
   if (!Number.isFinite(dateTime.getTime())) {
     throw new Error("Choose a valid event date and time.");
+  }
+  if (!Number.isFinite(ticketPrice) || ticketPrice < 0) {
+    throw new Error("Enter a valid ticket price.");
   }
   if (
     !Number.isInteger(totalSeats) ||
@@ -98,39 +90,21 @@ function toEventInput(draft: EventDraft): EventInput {
   return {
     eventCode: draft.eventCode.trim(),
     name: draft.name.trim(),
-    venue: `${draft.venue.trim()}, ${draft.city}`,
+    venue: draft.venue.trim(),
     category: draft.category,
     dateTime: dateTime.toISOString(),
-    ticketPrice: Number(draft.ticketPrice),
+    ticketPrice,
     totalSeats,
     seatsAvailable
   };
-}
-
-function MetricCard({ label, value, detail, icon: Icon }: MetricCardProps) {
-  return (
-    <article className="rounded-lg border border-slate-700 bg-[#1A2636] p-4 shadow-sm">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[10px] font-medium text-slate-400">{label}</p>
-          <p className="mt-1.5 text-xl font-bold tracking-tight text-slate-50">{value}</p>
-          <p className="mt-1 text-[10px] text-slate-400">{detail}</p>
-        </div>
-        <span className="grid size-8 shrink-0 place-items-center rounded-md bg-[#E05A47]/15 text-[#F08A79]">
-          <Icon aria-hidden="true" className="size-4" />
-        </span>
-      </div>
-    </article>
-  );
 }
 
 export function AdminPage() {
   const [events, setEvents] = useState<EventRecord[]>([]);
   const [draft, setDraft] = useState<EventDraft>(emptyDraft);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [showForm, setShowForm] = useState(true);
-  const [quickEventId, setQuickEventId] = useState("");
-  const [quickSeats, setQuickSeats] = useState("50");
+  const [allocationEventId, setAllocationEventId] = useState<string | null>(null);
+  const [seatCount, setSeatCount] = useState("50");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [busyEventId, setBusyEventId] = useState<string | null>(null);
@@ -138,15 +112,9 @@ export function AdminPage() {
   const [formError, setFormError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const loadEvents = async (): Promise<void> => {
+  const loadEvents = useCallback(async (): Promise<void> => {
     try {
-      const results = await eventsApi.list();
-      setEvents(results);
-      setQuickEventId((current) =>
-        results.some((event) => event.id === current)
-          ? current
-          : results[0]?.id ?? ""
-      );
+      setEvents(await eventsApi.list());
       setError("");
     } catch (requestError) {
       setError(
@@ -157,17 +125,22 @@ export function AdminPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  const refreshEvents = useCallback(async (): Promise<void> => {
+    setLoading(true);
+    await loadEvents();
+  }, [loadEvents]);
 
   useEffect(() => {
     let active = true;
     eventsApi
       .list()
       .then((results) => {
-        if (!active) return;
-        setEvents(results);
-        setQuickEventId(results[0]?.id ?? "");
-        setError("");
+        if (active) {
+          setEvents(results);
+          setError("");
+        }
       })
       .catch((requestError: unknown) => {
         if (active) {
@@ -191,28 +164,18 @@ export function AdminPage() {
     setDraft((current) => ({ ...current, [field]: value }));
   };
 
-  const closeForm = () => {
+  const resetForm = () => {
     setEditingId(null);
     setDraft(emptyDraft);
     setFormError("");
-    setShowForm(false);
-  };
-
-  const openNewEventForm = () => {
-    setEditingId(null);
-    setDraft(emptyDraft);
-    setFormError("");
-    setShowForm(true);
   };
 
   const startEditing = (event: EventRecord) => {
-    const location = splitVenue(event.venue);
     setEditingId(event.id);
     setDraft({
       eventCode: event.eventCode,
       name: event.name,
-      venue: location.venue,
-      city: location.city,
+      venue: event.venue,
       category: event.category,
       dateTime: toLocalDateTime(event.dateTime),
       ticketPrice: String(event.ticketPrice),
@@ -222,7 +185,6 @@ export function AdminPage() {
     setFormError("");
     setError("");
     setSuccess("");
-    setShowForm(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -232,6 +194,7 @@ export function AdminPage() {
     setFormError("");
     setError("");
     setSuccess("");
+
     try {
       const input = toEventInput(draft);
       if (editingId) {
@@ -239,10 +202,10 @@ export function AdminPage() {
         setSuccess("Event details updated.");
       } else {
         await eventsApi.create(input);
-        setSuccess("Event published successfully.");
+        setSuccess("Event created successfully.");
       }
-      closeForm();
-      await loadEvents();
+      resetForm();
+      await refreshEvents();
     } catch (requestError) {
       setFormError(
         requestError instanceof Error
@@ -254,25 +217,22 @@ export function AdminPage() {
     }
   };
 
-  const addSeats = async (eventId: string, seats: number) => {
+  const addSeats = async (event: EventRecord) => {
+    const seats = Number(seatCount);
     if (!Number.isInteger(seats) || seats <= 0) {
       setError("Enter a positive whole number of seats to add.");
       return;
     }
-    const target = events.find((event) => event.id === eventId);
-    if (!target) {
-      setError("Choose an event before adding seats.");
-      return;
-    }
 
-    setBusyEventId(eventId);
+    setBusyEventId(event.id);
     setError("");
     setSuccess("");
     try {
-      await eventsApi.addSeats(eventId, seats);
-      setQuickSeats("50");
-      setSuccess(`${seats} seats added to ${target.name}.`);
-      await loadEvents();
+      await eventsApi.addSeats(event.id, seats);
+      setSuccess(`${seats} seats added to ${event.name}.`);
+      setAllocationEventId(null);
+      setSeatCount("50");
+      await refreshEvents();
     } catch (requestError) {
       setError(
         requestError instanceof ApiError
@@ -285,16 +245,17 @@ export function AdminPage() {
   };
 
   const deleteEvent = async (event: EventRecord) => {
-    if (!window.confirm(`Delete “${event.name}”? This cannot be undone.`)) {
+    if (!window.confirm(`Delete "${event.name}"? This cannot be undone.`)) {
       return;
     }
+
     setBusyEventId(event.id);
     setError("");
     setSuccess("");
     try {
       await eventsApi.remove(event.id);
       setSuccess(`${event.name} was deleted.`);
-      await loadEvents();
+      await refreshEvents();
     } catch (requestError) {
       setError(
         requestError instanceof ApiError
@@ -306,425 +267,333 @@ export function AdminPage() {
     }
   };
 
-  const totalEvents = events.length;
-  const totalCapacity = events.reduce((sum, event) => sum + event.totalSeats, 0);
-  const allocatedSeats = events.reduce(
-    (sum, event) => sum + Math.max(0, event.totalSeats - event.seatsAvailable),
-    0
-  );
-  const allocatedPercent =
-    totalCapacity > 0 ? Math.round((allocatedSeats / totalCapacity) * 100) : 0;
-  const totalRevenue = events.reduce(
-    (sum, event) =>
-      sum + Math.max(0, event.totalSeats - event.seatsAvailable) * event.ticketPrice,
-    0
-  );
-  const cityCount = new Set(
-    events.map((event) => event.venue.split(",").at(-1)?.trim()).filter(Boolean)
-  ).size;
-  const selectedQuickEvent = events.find((event) => event.id === quickEventId);
-  const cityOptions = Array.from(
-    new Set([...EVENT_CITIES, ...(draft.city ? [draft.city] : [])])
-  );
-
   return (
-    <div className="-mx-4 -my-7 min-h-screen bg-[#111927] px-4 py-6 text-slate-100 sm:-mx-7 sm:px-7 lg:-mx-10 lg:-my-10 lg:px-7 lg:py-7">
-      <header className="mb-5 flex flex-col justify-between gap-4 border-b border-slate-800 pb-5 sm:flex-row sm:items-center">
-        <div>
-          <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-            ORGANIZER STUDIO <span className="px-1 text-[#E05A47]">/</span> EVENT MANAGEMENT
-          </p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-50">
-            Event Management &amp; Seating Controls
-          </h1>
-          <p className="mt-1 text-xs text-slate-400">
-            Add new events, update existing inventory, and allocate seats across venues.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={openNewEventForm}
-            className="inline-flex h-9 items-center gap-2 rounded-md bg-[#E05A47] px-3 text-[11px] font-bold text-white transition hover:bg-[#C84B39]"
-          >
-            <Plus aria-hidden="true" className="size-3.5" />
-            Add New Event
-          </button>
-          <button
-            type="button"
-            onClick={() => void loadEvents()}
-            disabled={loading}
-            className="inline-flex h-9 items-center gap-2 rounded-md border border-slate-700 bg-[#1A2636] px-3 text-[11px] font-semibold text-slate-200 transition hover:bg-slate-800 disabled:opacity-50"
-          >
-            <RefreshCw aria-hidden="true" className={`size-3.5 ${loading ? "animate-spin" : ""}`} />
-            Refresh Records
-          </button>
-        </div>
+    <div className="-mx-4 -my-7 min-h-screen bg-[#F3F4F8] px-4 py-6 text-slate-900 sm:-mx-7 sm:px-7 lg:-mx-10 lg:-my-10 lg:px-10 lg:py-8">
+      <header className="mb-6 border-b border-slate-200 pb-5">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C84B39]">
+          Admin Dashboard
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
+          Organizer Studio
+        </h1>
+        <p className="mt-1.5 text-sm text-slate-600">
+          Manage event inventory, add new events, update details, and allocate seats.
+        </p>
       </header>
 
       {error && <div className="mb-4"><Notice kind="error">{error}</Notice></div>}
       {success && <div className="mb-4"><Notice kind="success">{success}</Notice></div>}
 
-      <div className="grid items-start gap-4 xl:grid-cols-4">
-        <div className="min-w-0 space-y-4 xl:col-span-3">
-          <section aria-label="Organizer summary" className="grid gap-3 sm:grid-cols-3">
-            <MetricCard
-              label="Total Managed Events"
-              value={`${totalEvents} Live Events`}
-              detail={`Across ${cityCount} cities`}
-              icon={CalendarDays}
-            />
-            <MetricCard
-              label="Total Ticket Capacity"
-              value={`${totalCapacity.toLocaleString("en-IN")} Seats`}
-              detail={`${allocatedPercent}% allocated`}
-              icon={Users}
-            />
-            <MetricCard
-              label="Total Revenue Generated"
-              value={formatINR(totalRevenue)}
-              detail="Based on allocated tickets · INR"
-              icon={CircleDollarSign}
-            />
-          </section>
-
-          <section aria-label="Add or update seats">
-            <h2 className="mb-2 text-sm font-bold text-slate-100">Add / Update Seats</h2>
-            <div className="rounded-lg border border-slate-700 bg-[#1A2636] p-4 shadow-sm">
-              <h3 className="text-xs font-bold text-slate-100">Quick Seat Allocation (Add Seats)</h3>
-              <form
-                className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(150px,1fr)]"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void addSeats(quickEventId, Number(quickSeats));
-                }}
+      <section
+        aria-labelledby="event-form-heading"
+        className="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+      >
+        <h2 id="event-form-heading" className="text-base font-semibold text-slate-900">
+          {editingId ? "Edit Event" : "Add New Event"}
+        </h2>
+        <form className="mt-4" onSubmit={(event) => void submitEvent(event)}>
+          {formError && <div className="mb-4"><Notice kind="error">{formError}</Notice></div>}
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <label className="text-xs font-semibold text-slate-700">
+              Event Code
+              <input
+                required
+                maxLength={50}
+                value={draft.eventCode}
+                onChange={(event) => setField("eventCode", event.target.value)}
+                placeholder="e.g., SP-2026-006"
+                className={inputClass}
+              />
+            </label>
+            <label className="text-xs font-semibold text-slate-700">
+              Event Name
+              <input
+                required
+                maxLength={200}
+                value={draft.name}
+                onChange={(event) => setField("name", event.target.value)}
+                placeholder="e.g., Delhi Tech & AI Conference 2026"
+                className={inputClass}
+              />
+            </label>
+            <label className="text-xs font-semibold text-slate-700">
+              Venue
+              <input
+                required
+                maxLength={200}
+                value={draft.venue}
+                onChange={(event) => setField("venue", event.target.value)}
+                placeholder="e.g., Pragati Maidan, New Delhi"
+                className={inputClass}
+              />
+            </label>
+            <label className="text-xs font-semibold text-slate-700">
+              Category
+              <select
+                required
+                value={draft.category}
+                onChange={(event) => setField("category", event.target.value)}
+                className={inputClass}
               >
-                <label className="text-[10px] font-medium text-slate-400">
-                  Select Event
-                  <select
-                    required
-                    value={quickEventId}
-                    onChange={(event) => setQuickEventId(event.target.value)}
-                    disabled={loading || events.length === 0}
-                    className={inputClass}
-                  >
-                    {events.map((event) => (
-                      <option key={event.id} value={event.id}>
-                        {event.name} ({event.eventCode})
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="text-[10px] font-medium text-slate-400">
-                  Add Seats count
-                  <input
-                    required
-                    type="number"
-                    min="1"
-                    step="1"
-                    value={quickSeats}
-                    onChange={(event) => setQuickSeats(event.target.value)}
-                    className={inputClass}
-                  />
-                </label>
-                {selectedQuickEvent && (
-                  <p className="text-[10px] text-slate-400 sm:col-span-2">
-                    Current Available Seats{" "}
-                    <span className="font-semibold text-slate-200">
-                      {selectedQuickEvent.seatsAvailable.toLocaleString("en-IN")} / {selectedQuickEvent.totalSeats.toLocaleString("en-IN")}
-                    </span>
-                  </p>
-                )}
-                <div className="sm:col-span-2">
-                  <button
-                    type="submit"
-                    disabled={loading || events.length === 0 || busyEventId !== null}
-                    className="inline-flex h-9 items-center gap-2 rounded-md bg-[#E05A47] px-3 text-[11px] font-bold text-white transition hover:bg-[#C84B39] disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {busyEventId === quickEventId ? (
-                      <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin" />
-                    ) : (
-                      <Plus aria-hidden="true" className="size-3.5" />
-                    )}
-                    Add {quickSeats || "0"} Seats to Inventory
-                  </button>
-                  <p className="mt-2 text-[9px] text-slate-400">
-                    Seats will immediately return to available inventory.
-                  </p>
-                </div>
-              </form>
-            </div>
-          </section>
+                {CATEGORIES.map((category) => (
+                  <option key={category} value={category}>{category}</option>
+                ))}
+              </select>
+            </label>
+          </div>
 
-          <section className="overflow-hidden rounded-lg border border-slate-700 bg-[#1A2636] shadow-sm">
-            <div className="flex items-center justify-between border-b border-slate-700 px-4 py-3">
-              <h2 className="text-sm font-bold text-slate-100">Event Inventory Table / Management</h2>
-              <span className="rounded-full bg-slate-700/70 px-2.5 py-1 text-[9px] font-semibold text-slate-300">
-                {events.length} records
-              </span>
-            </div>
-            {loading ? (
-              <div className="grid min-h-40 place-items-center">
-                <LoaderCircle aria-label="Loading event records" className="size-6 animate-spin text-[#F08A79]" />
-              </div>
-            ) : events.length === 0 ? (
-              <div className="px-5 py-10 text-center text-xs text-slate-400">
-                No upcoming events yet. Add a new event to publish a listing.
-              </div>
-            ) : (
-              <div className="scrollbar-thin overflow-x-auto">
-                <table className="w-full min-w-[1050px] border-collapse text-left">
-                  <thead>
-                    <tr className="bg-[#253446] text-[9px] font-semibold text-slate-300">
-                      <th className="px-3 py-3">Event Details</th>
-                      <th className="px-3 py-3">Code</th>
-                      <th className="px-3 py-3">Venue &amp; Date</th>
-                      <th className="px-3 py-3">Category</th>
-                      <th className="px-3 py-3">Price</th>
-                      <th className="px-3 py-3">Seats (Available / Total)</th>
-                      <th className="px-3 py-3">Status</th>
-                      <th className="px-3 py-3 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-700/80">
-                    {events.map((event) => (
-                      <tr key={event.id} className="text-[10px] text-slate-300 transition hover:bg-slate-800/50">
-                        <td className="px-3 py-3">
-                          <p className="max-w-48 truncate font-semibold text-slate-100">{event.name}</p>
-                        </td>
-                        <td className="px-3 py-3 font-mono text-slate-400">{event.eventCode}</td>
-                        <td className="px-3 py-3">
-                          <p className="max-w-48 truncate">{event.venue}</p>
-                          <p className="mt-1 text-[9px] text-slate-500">{dateLabel(event.dateTime)}</p>
-                        </td>
-                        <td className="px-3 py-3">
-                          <span className="rounded-full border border-slate-600 bg-slate-700/60 px-2 py-1 text-[9px] font-semibold text-slate-200">
-                            {event.category}
-                          </span>
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-3 font-medium text-slate-200">
-                          {formatINR(event.ticketPrice)}
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-3">
-                          {event.seatsAvailable.toLocaleString("en-IN")} / {event.totalSeats.toLocaleString("en-IN")}
-                        </td>
-                        <td className="px-3 py-3">
-                          {event.seatsAvailable === 0 ? (
-                            <span className="inline-flex items-center gap-1.5 text-rose-300">
-                              <span className="size-1.5 rounded-full bg-rose-400" />
-                              Sold Out
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1.5 text-emerald-300">
-                              <span className="size-1.5 rounded-full bg-emerald-400" />
-                              Active
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-3 py-3">
-                          <div className="flex justify-end gap-1">
-                            <button
-                              type="button"
-                              onClick={() => startEditing(event)}
-                              aria-label={`Edit ${event.name}`}
-                              className="inline-flex h-7 items-center gap-1 rounded border border-slate-600 px-2 text-[9px] font-semibold text-slate-200 hover:border-[#E05A47] hover:bg-slate-700"
-                            >
-                              <Pencil aria-hidden="true" className="size-3" />
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              disabled={busyEventId !== null}
-                              onClick={() => void addSeats(event.id, 50)}
-                              aria-label={`Add 50 seats to ${event.name}`}
-                              className="inline-flex h-7 items-center gap-1 rounded border border-slate-600 px-2 text-[9px] font-semibold text-slate-200 hover:border-[#E05A47] hover:bg-slate-700 disabled:opacity-50"
-                            >
-                              <Plus aria-hidden="true" className="size-3" />
-                              Add Seats
-                            </button>
-                            <button
-                              type="button"
-                              disabled={busyEventId === event.id}
-                              onClick={() => void deleteEvent(event)}
-                              aria-label={`Delete ${event.name}`}
-                              className="inline-flex h-7 items-center gap-1 rounded border border-slate-600 px-2 text-[9px] font-semibold text-rose-300 hover:border-rose-500 hover:bg-rose-950/30 disabled:opacity-50"
-                            >
-                              {busyEventId === event.id ? (
-                                <LoaderCircle aria-hidden="true" className="size-3 animate-spin" />
-                              ) : (
-                                <Trash2 aria-hidden="true" className="size-3" />
-                              )}
-                              Delete
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
-        </div>
-
-        {showForm && (
-          <aside className="order-first overflow-hidden rounded-lg border border-slate-700 bg-[#1A2636] shadow-sm xl:order-last xl:col-span-1 xl:sticky xl:top-6">
-            <div className="flex items-center justify-between border-b border-slate-700 px-4 py-3">
-              <div>
-                <h2 className="text-xs font-bold text-slate-100">
-                  {editingId ? "Edit Event" : "Add New Event"}
-                </h2>
-                <p className="mt-1 text-[9px] text-slate-400">
-                  {editingId ? "Update live event details" : "Create Live Event"}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={closeForm}
-                aria-label="Close event form"
-                className="grid size-7 place-items-center rounded-md text-slate-400 hover:bg-slate-700 hover:text-white"
-              >
-                <X aria-hidden="true" className="size-4" />
-              </button>
-            </div>
-            <form className="space-y-3 p-3" onSubmit={(event) => void submitEvent(event)}>
-              {formError && <Notice kind="error">{formError}</Notice>}
-              <div className="grid grid-cols-2 gap-2">
-                <label className="text-[9px] font-medium text-slate-400">
-                  Event Name
-                  <input
-                    required
-                    maxLength={200}
-                    value={draft.name}
-                    onChange={(event) => setField("name", event.target.value)}
-                    placeholder="Event name"
-                    className={inputClass}
-                  />
-                </label>
-                <label className="text-[9px] font-medium text-slate-400">
-                  Event Code (Unique)
-                  <input
-                    required
-                    maxLength={50}
-                    value={draft.eventCode}
-                    onChange={(event) => setField("eventCode", event.target.value)}
-                    placeholder="SP-2026-011"
-                    className={inputClass}
-                  />
-                </label>
-              </div>
-              <label className="block text-[9px] font-medium text-slate-400">
-                Venue Location
+          <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <label className="text-xs font-semibold text-slate-700">
+              Date &amp; Time
+              <span className="relative mt-1.5 block">
+                <CalendarDays aria-hidden="true" className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
                 <input
                   required
-                  maxLength={200}
-                  value={draft.venue}
-                  onChange={(event) => setField("venue", event.target.value)}
-                  placeholder="BIEC Convention Centre"
-                  className={inputClass}
+                  type="datetime-local"
+                  value={draft.dateTime}
+                  onChange={(event) => setField("dateTime", event.target.value)}
+                  className={`${inputClass} pl-10`}
                 />
-              </label>
-              <label className="block text-[9px] font-medium text-slate-400">
-                City Selector
-                <select
+              </span>
+            </label>
+            <label className="text-xs font-semibold text-slate-700">
+              Ticket Price
+              <span className="relative mt-1.5 block">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">₹</span>
+                <input
                   required
-                  value={draft.city}
-                  onChange={(event) => setField("city", event.target.value)}
-                  className={inputClass}
-                >
-                  {cityOptions.map((city) => (
-                    <option key={city} value={city}>{city}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="block text-[9px] font-medium text-slate-400">
-                Category
-                <select
-                  required
-                  value={draft.category}
-                  onChange={(event) => setField("category", event.target.value)}
-                  className={inputClass}
-                >
-                  {CATEGORIES.map((category) => (
-                    <option key={category} value={category}>{category}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="block text-[9px] font-medium text-slate-400">
-                Date &amp; Time Picker
-                <span className="relative mt-1.5 block">
-                  <CalendarDays aria-hidden="true" className="absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
-                  <input
-                    required
-                    type="datetime-local"
-                    value={draft.dateTime}
-                    onChange={(event) => setField("dateTime", event.target.value)}
-                    className={`${inputClass} pl-9`}
-                  />
-                </span>
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <label className="text-[9px] font-medium text-slate-400">
-                  Ticket Price (INR ₹)
-                  <input
-                    required
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={draft.ticketPrice}
-                    onChange={(event) => setField("ticketPrice", event.target.value)}
-                    placeholder="499"
-                    className={inputClass}
-                  />
-                </label>
-                <label className="text-[9px] font-medium text-slate-400">
-                  Total Seats Capacity
-                  <input
-                    required
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={draft.totalSeats}
-                    disabled={Boolean(editingId)}
-                    onChange={(event) => {
-                      const capacity = event.target.value;
-                      setDraft((current) => ({
-                        ...current,
-                        totalSeats: capacity,
-                        seatsAvailable: editingId ? current.seatsAvailable : capacity
-                      }));
-                    }}
-                    placeholder="120"
-                    className={inputClass}
-                  />
-                </label>
-              </div>
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={draft.ticketPrice}
+                  onChange={(event) => setField("ticketPrice", event.target.value)}
+                  placeholder="1,999.00"
+                  className={`${inputClass} pl-8`}
+                />
+              </span>
+            </label>
+            <label className="text-xs font-semibold text-slate-700">
+              Total Seats
+              <input
+                required
+                type="number"
+                min="0"
+                step="1"
+                value={draft.totalSeats}
+                disabled={Boolean(editingId)}
+                onChange={(event) => {
+                  const capacity = event.target.value;
+                  setDraft((current) => ({
+                    ...current,
+                    totalSeats: capacity,
+                    seatsAvailable: editingId ? current.seatsAvailable : capacity
+                  }));
+                }}
+                placeholder="500"
+                className={inputClass}
+              />
+            </label>
+            <div className="flex items-end gap-2">
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex h-10 items-center gap-2 rounded-md bg-[#E05A47] px-4 text-sm font-semibold text-white transition hover:bg-[#C84B39] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {saving ? (
+                  <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                ) : editingId ? (
+                  <Check aria-hidden="true" className="size-4" />
+                ) : (
+                  <Plus aria-hidden="true" className="size-4" />
+                )}
+                {saving ? "Saving..." : editingId ? "Save Changes" : "Create Event"}
+              </button>
               {editingId && (
-                <p className="text-[9px] text-slate-400">
-                  Existing available seats and total capacity are preserved while editing.
-                </p>
-              )}
-              <div className="flex gap-2 border-t border-slate-700 pt-3">
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#E05A47] px-3 text-[10px] font-bold text-white transition hover:bg-[#C84B39] disabled:opacity-60"
-                >
-                  {saving ? <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin" /> : editingId ? <Check aria-hidden="true" className="size-3.5" /> : <Plus aria-hidden="true" className="size-3.5" />}
-                  {saving ? "Saving…" : editingId ? "Save Changes" : "Save Event"}
-                </button>
                 <button
                   type="button"
-                  onClick={closeForm}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-600 px-3 text-[10px] font-semibold text-slate-300 hover:bg-slate-700"
+                  onClick={resetForm}
+                  className="h-10 rounded-md border border-slate-300 px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
-              </div>
-            </form>
-          </aside>
+              )}
+            </div>
+          </div>
+          {editingId && (
+            <p className="mt-3 text-xs text-slate-500">
+              Total capacity and currently available seats are preserved while editing.
+            </p>
+          )}
+        </form>
+      </section>
+
+      <section
+        aria-labelledby="inventory-heading"
+        className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+      >
+        <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+          <h2 id="inventory-heading" className="text-base font-semibold text-slate-900">
+            Active Inventory &amp; Seat Allocation
+          </h2>
+          <button
+            type="button"
+            onClick={() => void refreshEvents()}
+            disabled={loading}
+            aria-label="Refresh events"
+            className="grid size-9 shrink-0 place-items-center rounded-md border border-slate-300 text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+          >
+            <RefreshCw aria-hidden="true" className={`size-4 ${loading ? "animate-spin" : ""}`} />
+          </button>
+        </div>
+
+        {loading ? (
+          <div className="grid min-h-44 place-items-center">
+            <LoaderCircle aria-label="Loading event records" className="size-6 animate-spin text-[#E05A47]" />
+          </div>
+        ) : events.length === 0 ? (
+          <div className="px-5 py-12 text-center text-sm text-slate-500">
+            No upcoming events yet. Create an event above to publish a listing.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[900px] border-collapse text-left">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                  <th className="px-4 py-3">Event Code &amp; Category</th>
+                  <th className="px-4 py-3">Event Details</th>
+                  <th className="px-4 py-3">Price (INR)</th>
+                  <th className="px-4 py-3">Seats Available</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {events.map((event) => (
+                  <Fragment key={event.id}>
+                    <tr className="text-sm text-slate-700 transition hover:bg-slate-50/80">
+                      <td className="px-4 py-4">
+                        <p className="font-medium text-slate-900">{event.eventCode}</p>
+                        <span className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${CATEGORY_STYLES[event.category] ?? "bg-slate-100 text-slate-700"}`}>
+                          {event.category}
+                        </span>
+                      </td>
+                      <td className="px-4 py-4">
+                        <p className="font-semibold text-slate-900">{event.name}</p>
+                        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500">
+                          <MapPin aria-hidden="true" className="size-3.5 shrink-0" />
+                          {event.venue}
+                        </p>
+                        <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+                          <CalendarDays aria-hidden="true" className="size-3.5 shrink-0" />
+                          {dateTimeLabel(event.dateTime)}
+                        </p>
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-4 font-medium text-slate-800">
+                        {formatINR(event.ticketPrice)}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-4">
+                        <span className={event.seatsAvailable === 0 ? "font-semibold text-rose-600" : "font-medium text-slate-800"}>
+                          {event.seatsAvailable.toLocaleString("en-IN")} / {event.totalSeats.toLocaleString("en-IN")} seats
+                        </span>
+                        {event.seatsAvailable === 0 && (
+                          <span className="ml-2 rounded-full bg-rose-50 px-2 py-1 text-[10px] font-semibold text-rose-700">
+                            Sold Out
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-4">
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAllocationEventId((current) => current === event.id ? null : event.id);
+                              setSeatCount("50");
+                            }}
+                            disabled={busyEventId !== null}
+                            aria-expanded={allocationEventId === event.id}
+                            aria-label={`Add seats to ${event.name}`}
+                            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#E05A47]/50 px-3 text-xs font-medium text-[#B83B2A] transition hover:bg-[#E05A47]/5 disabled:opacity-50"
+                          >
+                            <Plus aria-hidden="true" className="size-3.5" />
+                            Add Seats
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => startEditing(event)}
+                            aria-label={`Edit ${event.name}`}
+                            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-300 px-3 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                          >
+                            <Pencil aria-hidden="true" className="size-3.5" />
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busyEventId === event.id}
+                            onClick={() => void deleteEvent(event)}
+                            aria-label={`Delete ${event.name}`}
+                            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-rose-200 px-3 text-xs font-medium text-rose-600 transition hover:bg-rose-50 disabled:opacity-50"
+                          >
+                            {busyEventId === event.id ? (
+                              <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin" />
+                            ) : (
+                              <Trash2 aria-hidden="true" className="size-3.5" />
+                            )}
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    {allocationEventId === event.id && (
+                      <tr className="bg-slate-50">
+                        <td colSpan={5} className="px-4 py-3">
+                          <form
+                            className="ml-auto flex max-w-lg flex-wrap items-end justify-end gap-3"
+                            onSubmit={(formEvent) => {
+                              formEvent.preventDefault();
+                              void addSeats(event);
+                            }}
+                          >
+                            <label className="mr-auto text-xs font-semibold text-slate-700">
+                              Add Seats to {event.name}
+                              <input
+                                required
+                                type="number"
+                                min="1"
+                                step="1"
+                                value={seatCount}
+                                onChange={(inputEvent) => setSeatCount(inputEvent.target.value)}
+                                className="mt-1.5 h-9 w-40 rounded-md border border-slate-300 bg-white px-3 text-sm font-normal text-slate-800 outline-none focus:border-[#E05A47] focus:ring-2 focus:ring-[#E05A47]/15"
+                              />
+                            </label>
+                            <button
+                              type="submit"
+                              disabled={busyEventId !== null}
+                              className="inline-flex h-9 items-center gap-2 rounded-md bg-[#E05A47] px-4 text-xs font-semibold text-white transition hover:bg-[#C84B39] disabled:opacity-60"
+                            >
+                              {busyEventId === event.id ? (
+                                <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin" />
+                              ) : (
+                                <Check aria-hidden="true" className="size-3.5" />
+                              )}
+                              Confirm
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setAllocationEventId(null)}
+                              className="h-9 rounded-md border border-slate-300 px-3 text-xs font-medium text-slate-700 hover:bg-white"
+                            >
+                              Cancel
+                            </button>
+                          </form>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }
