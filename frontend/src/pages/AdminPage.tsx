@@ -286,7 +286,7 @@ export function AdminPage() {
 
       <section
         aria-labelledby="event-form-heading"
-        className="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+        className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
       >
         <h2 id="event-form-heading" className="text-base font-semibold text-slate-900">
           {editingId ? "Edit Event" : "Add New Event"}
@@ -344,7 +344,7 @@ export function AdminPage() {
 
           <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <label className="text-xs font-semibold text-slate-700">
-              Date &amp; Time
+              Event Date &amp; Time
               <span className="relative mt-1.5 block">
                 <CalendarDays aria-hidden="true" className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
                 <input
@@ -373,23 +373,22 @@ export function AdminPage() {
               </span>
             </label>
             <label className="text-xs font-semibold text-slate-700">
-              Total Seats
+              Seats Available
               <input
                 required
                 type="number"
                 min="0"
                 step="1"
-                value={draft.totalSeats}
-                disabled={Boolean(editingId)}
+                value={draft.seatsAvailable}
                 onChange={(event) => {
-                  const capacity = event.target.value;
+                  const available = event.target.value;
                   setDraft((current) => ({
                     ...current,
-                    totalSeats: capacity,
-                    seatsAvailable: editingId ? current.seatsAvailable : capacity
+                    totalSeats: editingId ? current.totalSeats : available,
+                    seatsAvailable: available
                   }));
                 }}
-                placeholder="500"
+                placeholder="120"
                 className={inputClass}
               />
             </label>
@@ -406,7 +405,7 @@ export function AdminPage() {
                 ) : (
                   <Plus aria-hidden="true" className="size-4" />
                 )}
-                {saving ? "Saving..." : editingId ? "Save Changes" : "Create Event"}
+                {saving ? "Saving..." : editingId ? "Update Event" : "Create Event"}
               </button>
               {editingId && (
                 <button
@@ -429,7 +428,7 @@ export function AdminPage() {
 
       <section
         aria-labelledby="inventory-heading"
-        className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+        className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
       >
         <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
           <h2 id="inventory-heading" className="text-base font-semibold text-slate-900">

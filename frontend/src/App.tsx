@@ -46,7 +46,8 @@ function AppRoutes() {
           <Route path="settings" element={<SettingsPage />} />
         </Route>
         <Route element={<RequireAdmin />}>
-          <Route path="organizer" element={<AdminPage />} />
+          <Route path="admin" element={<AdminPage />} />
+          <Route path="organizer" element={<Navigate to="/admin" replace />} />
           <Route path="analytics" element={<AnalyticsPage />} />
         </Route>
       </Route>
