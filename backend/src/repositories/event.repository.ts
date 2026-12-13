@@ -29,23 +29,17 @@ export const eventRepository = {
   },
 
   search(filters: EventSearchFilters): Promise<Event[]> {
-    const where: Prisma.EventWhereInput = {
-      ...(filters.name && { name: { contains: filters.name } }),
-      ...(filters.venue && { venue: { contains: filters.venue } }),
-      ...(filters.category && { category: { contains: filters.category } }),
-      ...((filters.startDate || filters.endDate) && {
-        dateTime: {
-          ...(filters.startDate && { gte: filters.startDate }),
-          ...(filters.endDate && { lte: filters.endDate })
-        }
-      }),
-      ...((filters.minPrice !== undefined || filters.maxPrice !== undefined) && {
-        ticketPrice: {
-          ...(filters.minPrice !== undefined && { gte: filters.minPrice }),
-          ...(filters.maxPrice !== undefined && { lte: filters.maxPrice })
-        }
-      })
-    };
+    const where: Prisma.EventWhereInput = {};
+    if (filters.name) where.name = { contains: filters.name };
+    if (filters.venue) where.venue = { contains: filters.venue };
+    if (filters.category) where.category = { contains: filters.category };
+
+    if (filters.startDate || filters.endDate) {
+      where.dateTime = { gte: filters.startDate, lte: filters.endDate };
+    }
+    if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+      where.ticketPrice = { gte: filters.minPrice, lte: filters.maxPrice };
+    }
 
     return prisma.event.findMany({
       where,
@@ -57,7 +51,7 @@ export const eventRepository = {
     return prisma.event.update({ where: { id }, data });
   },
 
-  async addSeats(id: string, seats: number): Promise<Event | null> {
+  addSeats(id: string, seats: number): Promise<Event | null> {
     return prisma.$transaction(async (transaction) => {
       const updated = await transaction.event.updateMany({
         where: { id },

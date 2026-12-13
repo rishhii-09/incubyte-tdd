@@ -18,7 +18,7 @@ export const bookingRepository = {
     return prisma.event.findUnique({ where: { id: eventId } });
   },
 
-  async createIfSeatsAvailable(data: NewBooking): Promise<Booking | null> {
+  createIfSeatsAvailable(data: NewBooking): Promise<Booking | null> {
     return prisma.$transaction(async (transaction) => {
       const reservation = await transaction.event.updateMany({
         where: {
@@ -56,7 +56,7 @@ export const bookingRepository = {
     });
   },
 
-  async cancelConfirmed(id: string, userId: string): Promise<Booking | null> {
+  cancelConfirmed(id: string, userId: string): Promise<Booking | null> {
     return prisma.$transaction(async (transaction) => {
       const booking = await transaction.booking.findUnique({ where: { id } });
       if (!booking || booking.userId !== userId || booking.status !== "CONFIRMED") {
