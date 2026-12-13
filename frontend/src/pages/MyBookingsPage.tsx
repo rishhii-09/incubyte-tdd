@@ -13,6 +13,7 @@ import { bookingsApi } from "../api/bookings";
 import type { BookingRecord } from "../api/types";
 import { Notice } from "../components/Notice";
 import { formatINR } from "../utils/currency";
+import { getBookingPaymentMethods } from "../utils/booking-payments";
 import { getPassDensity } from "../utils/pass-preferences";
 
 const dateLabel = (value: string) =>
@@ -24,6 +25,23 @@ const dateLabel = (value: string) =>
     hour: "numeric",
     minute: "2-digit"
   }).format(new Date(value));
+
+function loadStoredPaymentMethods(): {
+  methods: Record<string, string>;
+  error: string;
+} {
+  try {
+    return { methods: getBookingPaymentMethods(), error: "" };
+  } catch (requestError) {
+    return {
+      methods: {},
+      error:
+        requestError instanceof Error
+          ? requestError.message
+          : "Saved payment methods could not be read."
+    };
+  }
+}
 
 function TicketCode({ bookingId }: { bookingId: string }) {
   const size = 11;
@@ -67,6 +85,8 @@ function TicketCode({ bookingId }: { bookingId: string }) {
 
 export function MyBookingsPage() {
   const [density] = useState(getPassDensity);
+  const [storedPayment] = useState(loadStoredPaymentMethods);
+  const paymentMethods = storedPayment.methods;
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
@@ -156,6 +176,7 @@ export function MyBookingsPage() {
       </header>
 
       {error && <Notice kind="error">{error}</Notice>}
+      {storedPayment.error && <Notice kind="error">{storedPayment.error}</Notice>}
       {success && <Notice kind="success">{success}</Notice>}
 
       {loading ? (
@@ -221,6 +242,12 @@ export function MyBookingsPage() {
                       {booking.tickets} {booking.tickets === 1 ? "ticket" : "tickets"}
                       <span className="mx-2 text-stone-300">·</span>
                       Booked {dateLabel(booking.bookedAt)}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-600">
+                      Payment method:{" "}
+                      <span className="font-semibold text-slate-800">
+                        {paymentMethods[booking.id] ?? "UPI"}
+                      </span>
                     </p>
                   </div>
                 </div>

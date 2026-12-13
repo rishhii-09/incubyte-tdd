@@ -22,7 +22,7 @@ export interface BookingConfirmation {
   totalPrice: number;
   tickets: number;
   event: EventRecord;
-  paymentMethod: PaymentMethod;
+  paymentMethod: string;
   paymentStorageWarning?: string;
 }
 
@@ -34,7 +34,7 @@ interface CheckoutDrawerProps {
   submitting: boolean;
   confirmation: BookingConfirmation | null;
   onTicketChange: (tickets: number) => void;
-  onConfirm: (paymentMethod: PaymentMethod) => void;
+  onConfirm: (paymentLabel: string) => void;
 }
 
 const dateLabel = (value: string) =>
@@ -56,11 +56,12 @@ export function CheckoutDrawer({
   onConfirm
 }: CheckoutDrawerProps) {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("UPI");
-  const [upiId, setUpiId] = useState("");
+  const [upiId, setUpiId] = useState(
+    () => `${user?.email.split("@")[0] || "priya"}@okaxis`
+  );
   const [bank, setBank] = useState("");
   const [paymentError, setPaymentError] = useState("");
   const totalPrice = selectedEvent ? selectedEvent.ticketPrice * tickets : 0;
-
   const confirmPayment = () => {
     setPaymentError("");
     if (paymentMethod === "UPI" && !/^[\w.-]+@[\w.-]+$/.test(upiId.trim())) {
@@ -71,7 +72,13 @@ export function CheckoutDrawer({
       setPaymentError("Choose a bank to continue.");
       return;
     }
-    onConfirm(paymentMethod);
+    const paymentLabel =
+      paymentMethod === "UPI"
+        ? `UPI (${upiId.trim()})`
+        : paymentMethod === "Card"
+          ? "Card •••• 4242"
+          : `NetBanking (${bank})`;
+    onConfirm(paymentLabel);
   };
 
   return (
@@ -210,8 +217,8 @@ export function CheckoutDrawer({
                 {paymentMethod === "UPI" && (
                   <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                     UPI ID
-                    <span className="ml-2 rounded-full bg-[#E05A47]/10 px-2 py-0.5 text-[9px] text-[#B83B2A]">
-                      Instant
+                    <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] text-emerald-700">
+                      Instant • ₹0 Fee
                     </span>
                     <input
                       type="text"
@@ -228,8 +235,8 @@ export function CheckoutDrawer({
                 )}
                 {paymentMethod === "Card" && (
                   <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-[#F3F4F8] px-3 py-2.5 text-xs">
+                    <span className="font-semibold text-slate-800">Visa / RuPay</span>
                     <span className="font-mono font-semibold text-slate-800">•••• 4242</span>
-                    <span className="font-semibold text-slate-800">Visa · RuPay</span>
                   </div>
                 )}
                 {paymentMethod === "NetBanking" && (
@@ -244,10 +251,10 @@ export function CheckoutDrawer({
                       className="mt-2 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal normal-case tracking-normal text-slate-900 outline-none focus:border-[#E05A47]"
                     >
                       <option value="">Choose a bank</option>
-                      <option value="HDFC">HDFC</option>
-                      <option value="ICICI">ICICI</option>
-                      <option value="SBI">SBI</option>
-                      <option value="Axis">Axis</option>
+                      <option value="HDFC Bank">HDFC Bank</option>
+                      <option value="ICICI Bank">ICICI Bank</option>
+                      <option value="State Bank of India">State Bank of India</option>
+                      <option value="Axis Bank">Axis Bank</option>
                     </select>
                   </label>
                 )}
@@ -255,15 +262,15 @@ export function CheckoutDrawer({
               </fieldset>
               <div className="space-y-2 border-t border-dashed border-slate-200 pt-4">
                 <div className="flex justify-between gap-3 text-xs text-slate-600">
-                  <span>Base Ticket</span>
-                  <span>{formatINR(selectedEvent.ticketPrice)} × {tickets}</span>
+                  <span>Base Ticket ({formatINR(selectedEvent.ticketPrice)} × {tickets})</span>
+                  <span>{formatINR(totalPrice)}</span>
                 </div>
                 <div className="flex justify-between gap-3 text-xs text-slate-600">
                   <span>Convenience Fee</span>
                   <span className="whitespace-nowrap">₹0.00 (Waived)</span>
                 </div>
                 <div className="flex items-end justify-between border-t border-slate-100 pt-3">
-                  <span className="text-sm font-semibold text-slate-700">Total</span>
+                  <span className="text-sm font-semibold text-slate-700">Total Payable</span>
                   <span className="font-display text-3xl text-slate-950">
                     {formatINR(totalPrice)}
                   </span>
@@ -278,7 +285,8 @@ export function CheckoutDrawer({
                 disabled={
                   submitting ||
                   selectedEvent.seatsAvailable === 0 ||
-                  eventStarted
+                  eventStarted ||
+                  (paymentMethod === "UPI" && !upiId.trim())
                 }
                 className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#E05A47] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#C84B39] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
               >

@@ -18,8 +18,7 @@ import { Notice } from "../components/Notice";
 import { formatINR } from "../utils/currency";
 import { EVENT_CITIES } from "../utils/event-cities";
 import {
-  getBookingPaymentDetails,
-  type BookingPaymentDetails
+  getBookingPaymentMethods
 } from "../utils/booking-payments";
 
 const dateTimeLabel = (value: string) =>
@@ -29,14 +28,14 @@ const dateTimeLabel = (value: string) =>
   }).format(new Date(value));
 
 function loadStoredPaymentDetails(): {
-  details: BookingPaymentDetails[];
+  methods: Record<string, string>;
   error: string;
 } {
   try {
-    return { details: getBookingPaymentDetails(), error: "" };
+    return { methods: getBookingPaymentMethods(), error: "" };
   } catch (requestError) {
     return {
-      details: [],
+      methods: {},
       error:
         requestError instanceof Error
           ? requestError.message
@@ -80,7 +79,7 @@ export function ProfilePage() {
   const { user } = useAuth();
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [storedPayment] = useState(loadStoredPaymentDetails);
-  const paymentDetails = storedPayment.details;
+  const paymentMethods = storedPayment.methods;
   const [loading, setLoading] = useState(true);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -251,9 +250,7 @@ export function ProfilePage() {
               const canCancel =
                 booking.status === "CONFIRMED" &&
                 Boolean(event && new Date(event.dateTime).getTime() > now);
-              const paymentMethod = paymentDetails.find(
-                (detail) => detail.bookingId === booking.id
-              )?.paymentMethod;
+              const paymentMethod = paymentMethods[booking.id] ?? "UPI";
 
               return (
                 <article
@@ -305,7 +302,7 @@ export function ProfilePage() {
                         </p>
                         <p>
                           <span className="font-semibold text-slate-800">Payment method:</span>{" "}
-                          {paymentMethod ?? "Not recorded"}
+                          {paymentMethod}
                         </p>
                         <p>
                           <span className="font-semibold text-slate-800">Locked total:</span>{" "}

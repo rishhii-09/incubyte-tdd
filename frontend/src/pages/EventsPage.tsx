@@ -20,8 +20,7 @@ import { formatINR } from "../utils/currency";
 import { EVENT_CATEGORIES } from "../utils/event-categories";
 import { EVENT_CITIES } from "../utils/event-cities";
 import {
-  saveBookingPaymentDetails,
-  type PaymentMethod
+  saveBookingPaymentMethod
 } from "../utils/booking-payments";
 
 const categories = ["All", ...EVENT_CATEGORIES] as const;
@@ -144,7 +143,7 @@ export function EventsPage() {
     setTickets(Math.max(1, Math.min(selectedEvent.seatsAvailable, next)));
   };
 
-  const confirmBooking = async (paymentMethod: PaymentMethod) => {
+  const confirmBooking = async (paymentLabel: string) => {
     if (!selectedEvent) return;
     if (!user) {
       navigate("/login");
@@ -157,7 +156,7 @@ export function EventsPage() {
       const booking = await eventsApi.book(selectedEvent.id, tickets);
       let paymentStorageWarning: string | undefined;
       try {
-        saveBookingPaymentDetails({ bookingId: booking.id, paymentMethod });
+        saveBookingPaymentMethod(booking.id, paymentLabel);
       } catch {
         paymentStorageWarning =
           "Booking confirmed, but the payment method could not be saved in this browser.";
@@ -165,7 +164,7 @@ export function EventsPage() {
       setConfirmation({
         ...booking,
         event: selectedEvent,
-        paymentMethod,
+        paymentMethod: paymentLabel,
         paymentStorageWarning
       });
       setTickets(1);
@@ -406,6 +405,7 @@ export function EventsPage() {
         </section>
 
         <CheckoutDrawer
+          key={user?.id ?? "guest"}
           selectedEvent={selectedEvent}
           eventStarted={selectedEvent ? eventHasStarted(selectedEvent.dateTime) : false}
           user={user}
@@ -413,7 +413,7 @@ export function EventsPage() {
           submitting={submitting}
           confirmation={confirmation}
           onTicketChange={changeTickets}
-          onConfirm={(paymentMethod) => void confirmBooking(paymentMethod)}
+          onConfirm={(paymentLabel) => void confirmBooking(paymentLabel)}
         />
       </div>
     </div>
