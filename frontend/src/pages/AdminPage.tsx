@@ -215,17 +215,17 @@ export function AdminPage() {
     <div className="space-y-8">
       <header className="flex flex-col justify-between gap-4 border-b border-stone-200 pb-6 sm:flex-row sm:items-end">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-700">
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-800">
             ORGANIZER STUDIO
           </p>
-          <h1 className="mt-2 font-display text-4xl tracking-tight text-zinc-900">
+          <h1 className="mt-2 font-display text-4xl tracking-tight text-emerald-950">
             Make a moment.
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-6 text-zinc-500">
             Publish the gathering people will talk about tomorrow.
           </p>
         </div>
-        <span className="inline-flex items-center gap-2 self-start rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-amber-800 sm:self-auto">
+        <span className="inline-flex items-center gap-2 self-start rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-900 sm:self-auto">
           <span className="size-1.5 rounded-full bg-emerald-500" />
           Organizer access
         </span>
@@ -236,11 +236,11 @@ export function AdminPage() {
 
       <section className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
         <div className="flex items-center gap-3 border-b border-stone-100 px-5 py-4 sm:px-6">
-          <span className="grid size-9 place-items-center rounded-lg bg-amber-50 text-amber-700">
+          <span className="grid size-9 place-items-center rounded-lg bg-emerald-50 text-emerald-800">
             {editingId ? <Pencil aria-hidden="true" className="size-4" /> : <CirclePlus aria-hidden="true" className="size-4" />}
           </span>
           <div>
-            <h2 className="font-display text-xl text-zinc-900">
+            <h2 className="font-display text-xl text-emerald-950">
               {editingId ? "Edit event" : "Create an event"}
             </h2>
             <p className="text-[11px] text-zinc-400">
@@ -257,7 +257,7 @@ export function AdminPage() {
               value={draft.eventCode}
               onChange={(event) => setField("eventCode", event.target.value)}
               placeholder="NIGHT-001"
-              className="mt-2 h-10 w-full rounded-lg border border-stone-200 px-3 text-sm font-normal outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
+              className="mt-2 h-10 w-full rounded-lg border border-stone-200 px-3 text-sm font-normal outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
             />
           </label>
           <label className="text-xs font-semibold text-zinc-700">
@@ -268,7 +268,7 @@ export function AdminPage() {
               value={draft.name}
               onChange={(event) => setField("name", event.target.value)}
               placeholder="An evening to remember"
-              className="mt-2 h-10 w-full rounded-lg border border-stone-200 px-3 text-sm font-normal outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
+              className="mt-2 h-10 w-full rounded-lg border border-stone-200 px-3 text-sm font-normal outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
             />
           </label>
           <label className="text-xs font-semibold text-zinc-700">
@@ -279,7 +279,7 @@ export function AdminPage() {
               value={draft.venue}
               onChange={(event) => setField("venue", event.target.value)}
               placeholder="The Grand Hall"
-              className="mt-2 h-10 w-full rounded-lg border border-stone-200 px-3 text-sm font-normal outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
+              className="mt-2 h-10 w-full rounded-lg border border-stone-200 px-3 text-sm font-normal outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
             />
           </label>
           <label className="text-xs font-semibold text-zinc-700">
@@ -290,7 +290,7 @@ export function AdminPage() {
               value={draft.category}
               onChange={(event) => setField("category", event.target.value)}
               placeholder="Music, Tech, Design…"
-              className="mt-2 h-10 w-full rounded-lg border border-stone-200 px-3 text-sm font-normal outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
+              className="mt-2 h-10 w-full rounded-lg border border-stone-200 px-3 text-sm font-normal outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
             />
           </label>
           <label className="text-xs font-semibold text-zinc-700">
@@ -302,7 +302,7 @@ export function AdminPage() {
                 type="datetime-local"
                 value={draft.dateTime}
                 onChange={(event) => setField("dateTime", event.target.value)}
-                className="h-10 w-full rounded-lg border border-stone-200 pl-9 pr-2 text-sm font-normal outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
+                className="h-10 w-full rounded-lg border border-stone-200 pl-9 pr-2 text-sm font-normal outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
               />
             </span>
           </label>
@@ -319,7 +319,7 @@ export function AdminPage() {
                   value={draft.ticketPrice}
                   onChange={(event) => setField("ticketPrice", event.target.value)}
                   placeholder="25"
-                  className="h-10 w-full rounded-lg border border-stone-200 pl-7 pr-2 text-sm font-normal outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
+                  className="h-10 w-full rounded-lg border border-stone-200 pl-7 pr-2 text-sm font-normal outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
                 />
               </span>
             </label>
@@ -333,7 +333,7 @@ export function AdminPage() {
                 value={draft.seatsAvailable}
                 onChange={(event) => setField("seatsAvailable", event.target.value)}
                 placeholder="120"
-                className="mt-2 h-10 w-full rounded-lg border border-stone-200 px-3 text-sm font-normal outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
+                className="mt-2 h-10 w-full rounded-lg border border-stone-200 px-3 text-sm font-normal outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
               />
             </label>
           </div>
@@ -341,7 +341,7 @@ export function AdminPage() {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-zinc-900 px-4 text-xs font-bold text-white transition hover:bg-zinc-700 disabled:opacity-60"
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#0F5132] px-4 text-xs font-bold text-white transition hover:bg-[#0B3B24] disabled:opacity-60"
             >
               {saving ? <LoaderCircle className="size-4 animate-spin" /> : editingId ? <Check className="size-4" /> : <Plus className="size-4" />}
               {editingId ? "Save changes" : "Publish event"}
@@ -363,8 +363,8 @@ export function AdminPage() {
       <section className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-stone-100 px-5 py-4 sm:px-6">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-700">YOUR LINEUP</p>
-            <h2 className="mt-1 font-display text-xl text-zinc-900">Live events</h2>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-800">YOUR LINEUP</p>
+            <h2 className="mt-1 font-display text-xl text-emerald-950">Live events</h2>
           </div>
           <span className="rounded-full bg-stone-100 px-2.5 py-1 text-[10px] font-bold text-zinc-500">
             {events.length} {events.length === 1 ? "event" : "events"}
@@ -420,14 +420,14 @@ export function AdminPage() {
                             setSeatDrafts((current) => ({ ...current, [event.id]: change.target.value }))
                           }
                           placeholder="+ seats"
-                          className="h-8 w-20 rounded-md border border-stone-200 px-2 text-[10px] outline-none focus:border-amber-500"
+                          className="h-8 w-20 rounded-md border border-stone-200 px-2 text-[10px] outline-none focus:border-emerald-600"
                         />
                         <button
                           type="button"
                           disabled={busyEventId === event.id}
                           onClick={() => void addSeats(event)}
                           aria-label={`Add seats to ${event.name}`}
-                          className="grid size-8 place-items-center rounded-md bg-amber-50 text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+                          className="grid size-8 place-items-center rounded-md bg-emerald-50 text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
                         >
                           {busyEventId === event.id ? (
                             <LoaderCircle className="size-3.5 animate-spin" />

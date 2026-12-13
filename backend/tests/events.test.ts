@@ -32,6 +32,7 @@ const eventData = (overrides: Partial<{
   category: string;
   dateTime: Date;
   ticketPrice: number;
+  totalSeats: number;
   seatsAvailable: number;
 }> = {}) => ({
   eventCode: "EVENT-001",
@@ -97,6 +98,7 @@ describe("events", () => {
 
     expect(response.status).toBe(201);
     expect(response.body.eventCode).toBe("EVENT-001");
+    expect(response.body.totalSeats).toBe(100);
   });
 
   it("rejects duplicate event codes", async () => {
@@ -194,17 +196,20 @@ describe("events", () => {
   });
 
   it("updates an event by id", async () => {
-    const existing = await prisma.event.create({ data: eventData() });
+    const existing = await prisma.event.create({
+      data: eventData({ seatsAvailable: 5, totalSeats: 10 })
+    });
     const response = await request(app)
       .put(`/api/events/${existing.id}`)
       .set("Authorization", `Bearer ${adminToken}`)
       .send({
-        ...eventData({ name: "Updated Jazz Night" }),
+        ...eventData({ name: "Updated Jazz Night", seatsAvailable: 7 }),
         dateTime: eventData().dateTime.toISOString()
       });
 
     expect(response.status).toBe(200);
     expect(response.body.name).toBe("Updated Jazz Night");
+    expect(response.body.totalSeats).toBe(12);
   });
 
   it("deletes an event by id", async () => {

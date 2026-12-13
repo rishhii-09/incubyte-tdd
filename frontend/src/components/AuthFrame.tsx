@@ -18,16 +18,16 @@ export function AuthFrame({
   children
 }: AuthFrameProps) {
   return (
-    <div className="min-h-screen bg-stone-50 lg:grid lg:grid-cols-[minmax(350px,0.9fr)_1.1fr]">
-      <aside className="relative hidden min-h-screen overflow-hidden bg-zinc-900 p-10 text-zinc-100 lg:flex lg:flex-col lg:justify-between xl:p-14">
+    <div className="min-h-screen bg-[#F7F6F2] lg:grid lg:grid-cols-[minmax(350px,0.9fr)_1.1fr]">
+      <aside className="relative hidden min-h-screen overflow-hidden bg-[#0B2B22] p-10 text-emerald-50 lg:flex lg:flex-col lg:justify-between xl:p-14">
         <div className="absolute -bottom-28 -left-20 size-96 rounded-full border border-amber-500/15" />
         <div className="absolute -bottom-16 -left-8 size-72 rounded-full border border-amber-500/20" />
         <Link to="/" className="relative flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-xl bg-amber-500 text-zinc-950">
+          <span className="grid size-10 place-items-center rounded-xl bg-amber-300 text-emerald-950">
             <TicketCheck aria-hidden="true" className="size-5" />
           </span>
           <span className="font-display text-2xl tracking-tight text-white">
-            Event<span className="text-amber-400">Desk</span>
+            Event<span className="text-amber-300">Desk</span>
           </span>
         </Link>
         <div className="relative max-w-lg pb-12">

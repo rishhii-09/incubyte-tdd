@@ -7,8 +7,13 @@ export const eventSchema = z.object({
   category: z.string().trim().min(1).max(100),
   dateTime: z.coerce.date(),
   ticketPrice: z.coerce.number().finite().min(0),
-  seatsAvailable: z.coerce.number().int().min(0)
-});
+  seatsAvailable: z.coerce.number().int().min(0),
+  totalSeats: z.coerce.number().int().min(0).optional()
+}).refine(
+  ({ seatsAvailable, totalSeats }) =>
+    totalSeats === undefined || totalSeats >= seatsAvailable,
+  { message: "totalSeats must be greater than or equal to seatsAvailable" }
+);
 
 export const eventSearchSchema = z.object({
   name: z.string().trim().min(1).optional(),

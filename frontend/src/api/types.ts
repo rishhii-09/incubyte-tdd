@@ -20,6 +20,7 @@ export interface EventRecord {
   category: string;
   dateTime: string;
   ticketPrice: number;
+  totalSeats: number;
   seatsAvailable: number;
 }
 

@@ -10,10 +10,12 @@ import { useAuth } from "./auth/AuthContext";
 import { AuthProvider } from "./auth/AuthProvider";
 import { AppShell } from "./components/AppShell";
 import { AdminPage } from "./pages/AdminPage";
+import { AnalyticsPage } from "./pages/AnalyticsPage";
 import { EventsPage } from "./pages/EventsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MyBookingsPage } from "./pages/MyBookingsPage";
 import { RegisterPage } from "./pages/RegisterPage";
+import { SettingsPage } from "./pages/SettingsPage";
 
 function RequireUser() {
   const { user } = useAuth();
@@ -39,9 +41,11 @@ function AppRoutes() {
         <Route index element={<EventsPage />} />
         <Route element={<RequireUser />}>
           <Route path="my-passes" element={<MyBookingsPage />} />
+          <Route path="settings" element={<SettingsPage />} />
         </Route>
         <Route element={<RequireAdmin />}>
           <Route path="organizer" element={<AdminPage />} />
+          <Route path="analytics" element={<AnalyticsPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

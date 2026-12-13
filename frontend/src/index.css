@@ -8,7 +8,7 @@
 :root {
   font-family: var(--font-sans);
   color: #18181b;
-  background: #fafaf9;
+  background: #f7f6f2;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -21,7 +21,7 @@
 
 html {
   min-width: 360px;
-  background: #fafaf9;
+  background: #f7f6f2;
 }
 
 body {
@@ -62,7 +62,7 @@ button:disabled {
   content: "";
   border: 1px solid #e7e5e4;
   border-radius: 9999px;
-  background: #fafaf9;
+  background: #f7f6f2;
 }
 
 .ticket-notch::before {

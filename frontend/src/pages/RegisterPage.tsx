@@ -41,7 +41,7 @@ export function RegisterPage() {
       footer={
         <>
           Already have an account?{" "}
-          <Link to="/login" className="font-bold text-amber-800 hover:text-amber-600">
+          <Link to="/login" className="font-bold text-emerald-800 hover:text-emerald-700">
             Sign in
           </Link>
         </>
@@ -100,7 +100,7 @@ export function RegisterPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-amber-500 text-sm font-bold text-zinc-950 transition hover:bg-amber-400 disabled:cursor-wait disabled:opacity-70"
+          className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#0F5132] text-sm font-bold text-white transition hover:bg-[#0B3B24] disabled:cursor-wait disabled:opacity-70"
         >
           {submitting && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
           Create your account

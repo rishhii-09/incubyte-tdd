@@ -12,6 +12,7 @@ const events = [
     category: "Tech",
     dateTime: new Date("2026-12-16T09:30:00Z"),
     ticketPrice: 2999,
+    totalSeats: 400,
     seatsAvailable: 400
   },
   {
@@ -21,6 +22,7 @@ const events = [
     category: "Music",
     dateTime: new Date("2026-12-18T19:30:00Z"),
     ticketPrice: 1499,
+    totalSeats: 250,
     seatsAvailable: 248
   },
   {
@@ -30,6 +32,7 @@ const events = [
     category: "Design",
     dateTime: new Date("2026-12-20T10:30:00Z"),
     ticketPrice: 899,
+    totalSeats: 120,
     seatsAvailable: 120
   },
   {
@@ -39,6 +42,7 @@ const events = [
     category: "Food",
     dateTime: new Date("2026-12-22T12:00:00Z"),
     ticketPrice: 199,
+    totalSeats: 500,
     seatsAvailable: 500
   },
   {
@@ -48,6 +52,7 @@ const events = [
     category: "Tech",
     dateTime: new Date("2026-12-24T11:00:00Z"),
     ticketPrice: 499,
+    totalSeats: 60,
     seatsAvailable: 4
   },
   {
@@ -57,6 +62,7 @@ const events = [
     category: "Music",
     dateTime: new Date("2026-12-27T20:00:00Z"),
     ticketPrice: 1200,
+    totalSeats: 100,
     seatsAvailable: 0
   },
   {
@@ -66,6 +72,7 @@ const events = [
     category: "Tech",
     dateTime: new Date("2027-01-08T09:00:00Z"),
     ticketPrice: 1799,
+    totalSeats: 300,
     seatsAvailable: 300
   },
   {
@@ -75,6 +82,7 @@ const events = [
     category: "Food",
     dateTime: new Date("2027-01-16T12:30:00Z"),
     ticketPrice: 799,
+    totalSeats: 220,
     seatsAvailable: 220
   },
   {
@@ -84,6 +92,7 @@ const events = [
     category: "Music",
     dateTime: new Date("2027-01-22T19:00:00Z"),
     ticketPrice: 2499,
+    totalSeats: 150,
     seatsAvailable: 3
   },
   {
@@ -93,6 +102,7 @@ const events = [
     category: "Music",
     dateTime: new Date("2027-01-30T18:30:00Z"),
     ticketPrice: 999,
+    totalSeats: 400,
     seatsAvailable: 0
   }
 ];
@@ -133,10 +143,19 @@ async function main(): Promise<void> {
 
   for (const event of events) {
     const { seatsAvailable, ...eventDetails } = event;
+    const existing = await prisma.event.findUnique({
+      where: { eventCode: event.eventCode },
+      select: { totalSeats: true, seatsAvailable: true }
+    });
+    const totalSeats = Math.max(
+      event.totalSeats,
+      existing?.totalSeats ?? 0,
+      existing?.seatsAvailable ?? 0
+    );
     await prisma.event.upsert({
       where: { eventCode: event.eventCode },
-      update: eventDetails,
-      create: { ...eventDetails, seatsAvailable }
+      update: { ...eventDetails, totalSeats },
+      create: { ...eventDetails, totalSeats, seatsAvailable }
     });
   }
 }

@@ -48,7 +48,7 @@ export function LoginPage() {
       footer={
         <>
           New to EventDesk?{" "}
-          <Link to="/register" className="font-bold text-amber-800 hover:text-amber-600">
+          <Link to="/register" className="font-bold text-emerald-800 hover:text-emerald-700">
             Create an account
           </Link>
         </>
@@ -89,7 +89,7 @@ export function LoginPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 text-sm font-bold text-white transition hover:bg-zinc-800 disabled:cursor-wait disabled:opacity-70"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#0F5132] text-sm font-bold text-white transition hover:bg-[#0B3B24] disabled:cursor-wait disabled:opacity-70"
         >
           {submitting && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
           Sign in to EventDesk

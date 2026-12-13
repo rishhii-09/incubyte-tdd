@@ -13,6 +13,7 @@ import { bookingsApi } from "../api/bookings";
 import type { BookingRecord } from "../api/types";
 import { Notice } from "../components/Notice";
 import { formatINR } from "../utils/currency";
+import { getPassDensity } from "../utils/pass-preferences";
 
 const dateLabel = (value: string) =>
   new Intl.DateTimeFormat("en-IN", {
@@ -65,6 +66,7 @@ function TicketCode({ bookingId }: { bookingId: string }) {
 }
 
 export function MyBookingsPage() {
+  const [density] = useState(getPassDensity);
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
@@ -136,10 +138,10 @@ export function MyBookingsPage() {
             YOUR COLLECTION
           </p>
           <h1 className="mt-2 font-display text-4xl tracking-tight text-zinc-900">
-            My Passes
+            My Bookings
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-6 text-zinc-500">
-            Every plan you made, saved in one place. Keep your confirmed passes close.
+            Review your upcoming events, confirmed tickets, and booking history.
           </p>
         </div>
         <div className="flex items-center gap-3 self-start rounded-xl border border-stone-200 bg-white px-4 py-3 sm:self-auto">
@@ -178,9 +180,11 @@ export function MyBookingsPage() {
                 key={booking.id}
                 className="printable-pass grid overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm sm:grid-cols-[minmax(0,1fr)_240px]"
               >
-                <div className="flex gap-4 p-5 sm:gap-6 sm:p-6">
+                <div className={`flex gap-4 sm:gap-6 ${
+                  density === "compact" ? "p-4 sm:p-4" : "p-5 sm:p-6"
+                }`}>
                   <div className="hidden w-12 shrink-0 flex-col items-center justify-center rounded-lg bg-stone-100 sm:flex">
-                    <TicketCheck aria-hidden="true" className="size-5 text-amber-700" />
+                    <TicketCheck aria-hidden="true" className="size-5 text-emerald-800" />
                     <span className="mt-1 text-[8px] font-bold uppercase tracking-widest text-zinc-400">
                       PASS
                     </span>
@@ -203,11 +207,11 @@ export function MyBookingsPage() {
                       {event && (
                         <>
                           <span className="inline-flex items-center gap-1.5">
-                            <MapPin aria-hidden="true" className="size-3.5 text-amber-700" />
+                            <MapPin aria-hidden="true" className="size-3.5 text-emerald-800" />
                             {event.venue}
                           </span>
                           <span className="inline-flex items-center gap-1.5">
-                            <CalendarDays aria-hidden="true" className="size-3.5 text-amber-700" />
+                            <CalendarDays aria-hidden="true" className="size-3.5 text-emerald-800" />
                             {dateLabel(event.dateTime)}
                           </span>
                         </>
@@ -220,7 +224,9 @@ export function MyBookingsPage() {
                     </p>
                   </div>
                 </div>
-                <div className="ticket-notch relative flex items-center justify-between border-t border-dashed border-stone-300 bg-stone-50/70 px-5 py-4 sm:flex-col sm:items-start sm:justify-center sm:border-l-2 sm:border-t-0 sm:px-6">
+                <div className={`ticket-notch relative flex items-center justify-between border-t border-dashed border-stone-300 bg-[#F7F6F2] px-5 py-4 sm:flex-col sm:items-start sm:justify-center sm:border-l-2 sm:border-t-0 ${
+                  density === "compact" ? "sm:px-4" : "sm:px-6"
+                }`}>
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400">
                       LOCKED TOTAL
@@ -260,7 +266,7 @@ export function MyBookingsPage() {
                     <button
                       type="button"
                       onClick={() => window.print()}
-                      className="no-print mt-4 inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-zinc-700"
+                      className="no-print mt-4 inline-flex items-center gap-2 rounded-lg bg-[#0F5132] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#0B3B24]"
                     >
                       <Printer aria-hidden="true" className="size-3.5" />
                       Print / Save Pass

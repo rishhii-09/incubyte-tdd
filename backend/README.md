@@ -21,6 +21,8 @@ routes → controllers → services → repositories
 
 Booking creation and cancellation run inside Prisma `$transaction` blocks. Booking uses a conditional atomic seat decrement, so concurrent requests cannot reserve more seats than are available. Each booking stores `totalPrice` calculated from the event's ticket price at booking time; later event price changes do not change that historical total.
 
+`Event.totalSeats` tracks the event's capacity separately from `seatsAvailable`, so analytics can accurately report seats sold, occupancy, and projected revenue. Adding seats increases both values atomically.
+
 ## Prerequisites and environment setup
 
 Install Node.js and npm, then run these commands from the repository root in PowerShell:

@@ -17,8 +17,9 @@ import type { EventRecord } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { Notice } from "../components/Notice";
 import { formatINR } from "../utils/currency";
+import { EVENT_CATEGORIES } from "../utils/event-categories";
 
-const categories = ["All", "Tech", "Music", "Design", "Food"] as const;
+const categories = ["All", ...EVENT_CATEGORIES] as const;
 type CategoryFilter = (typeof categories)[number];
 
 const dateLabel = (value: string) =>
@@ -181,7 +182,7 @@ export function EventsPage() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search events or venues"
-              className="h-11 w-full rounded-lg border border-stone-200 bg-white pl-10 pr-4 text-sm outline-none transition placeholder:text-zinc-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
+              className="h-11 w-full rounded-lg border border-stone-200 bg-white pl-10 pr-4 text-sm outline-none transition placeholder:text-zinc-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
             />
           </div>
           <div className="flex flex-wrap gap-2" aria-label="Event categories">
@@ -193,8 +194,8 @@ export function EventsPage() {
                 aria-pressed={category === item}
                 className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${
                   category === item
-                    ? "border-zinc-900 bg-zinc-900 text-white"
-                    : "border-stone-200 bg-white text-zinc-600 hover:border-amber-400 hover:text-zinc-900"
+                    ? "border-[#0F5132] bg-[#0F5132] text-white"
+                    : "border-stone-200 bg-white text-zinc-600 hover:border-emerald-600 hover:text-emerald-950"
                 }`}
               >
                 {item}
@@ -209,7 +210,7 @@ export function EventsPage() {
               type="date"
               value={fromDate}
               onChange={(event) => setFromDate(event.target.value)}
-              className="h-9 rounded-md border border-stone-200 px-2 text-xs font-medium normal-case tracking-normal text-zinc-800 outline-none focus:border-amber-500"
+              className="h-9 rounded-md border border-stone-200 px-2 text-xs font-medium normal-case tracking-normal text-zinc-800 outline-none focus:border-emerald-600"
             />
           </label>
           <label className="flex min-w-36 flex-1 flex-col gap-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
@@ -218,7 +219,7 @@ export function EventsPage() {
               type="date"
               value={toDate}
               onChange={(event) => setToDate(event.target.value)}
-              className="h-9 rounded-md border border-stone-200 px-2 text-xs font-medium normal-case tracking-normal text-zinc-800 outline-none focus:border-amber-500"
+              className="h-9 rounded-md border border-stone-200 px-2 text-xs font-medium normal-case tracking-normal text-zinc-800 outline-none focus:border-emerald-600"
             />
           </label>
           <label className="flex min-w-32 flex-1 flex-col gap-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500 sm:max-w-44">
@@ -230,7 +231,7 @@ export function EventsPage() {
                 value={maxPrice}
                 onChange={(event) => setMaxPrice(event.target.value)}
                 placeholder="₹ Any"
-                className="h-9 w-full rounded-md border border-stone-200 px-2 text-xs font-medium normal-case tracking-normal text-zinc-800 outline-none focus:border-amber-500"
+                className="h-9 w-full rounded-md border border-stone-200 px-2 text-xs font-medium normal-case tracking-normal text-zinc-800 outline-none focus:border-emerald-600"
               />
             </span>
           </label>
@@ -278,7 +279,7 @@ export function EventsPage() {
                 key={event.id}
                 className={`grid overflow-hidden rounded-xl border bg-white shadow-sm transition hover:shadow-md sm:grid-cols-[minmax(0,1fr)_170px] ${
                   selectedEvent?.id === event.id
-                    ? "border-amber-400 ring-2 ring-amber-100"
+                    ? "border-amber-300 bg-amber-50/50 ring-2 ring-amber-100"
                     : "border-stone-200"
                 }`}
               >
@@ -313,17 +314,17 @@ export function EventsPage() {
                         {dateLabel(event.dateTime)}
                       </span>
                     </div>
-                    <p className={`mt-3 text-[11px] font-medium ${
+                    <p className={`mt-3 inline-flex rounded-full border px-2.5 py-1 text-[10px] font-medium ${
                       event.seatsAvailable === 0
-                        ? "text-rose-600"
+                        ? "border-rose-200 bg-rose-50 text-rose-700"
                         : event.seatsAvailable <= 4
-                          ? "font-semibold text-rose-600"
-                          : "text-zinc-400"
+                          ? "border-amber-300 bg-amber-50 font-semibold text-amber-900"
+                          : "border-transparent text-zinc-400"
                     }`}>
                       {event.seatsAvailable === 0
                         ? "Sold out"
                         : event.seatsAvailable <= 4
-                          ? `Only ${event.seatsAvailable} left`
+                          ? `Only ${event.seatsAvailable} passes remaining`
                           : `${event.seatsAvailable} passes remaining`}
                     </p>
                   </div>
@@ -344,8 +345,8 @@ export function EventsPage() {
                       event.seatsAvailable === 0
                         ? "bg-stone-200 text-zinc-400"
                         : selectedEvent?.id === event.id
-                          ? "bg-amber-500 text-zinc-950 hover:bg-amber-400"
-                          : "bg-zinc-900 text-white hover:bg-zinc-700"
+                          ? "border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
+                          : "bg-[#0F5132] text-white hover:bg-[#0B3B24]"
                     }`}
                   >
                     {selectedEvent?.id === event.id ? (

@@ -17,6 +17,10 @@ export const eventRepository = {
     return prisma.event.create({ data });
   },
 
+  findById(id: string): Promise<Event | null> {
+    return prisma.event.findUnique({ where: { id } });
+  },
+
   listUpcoming(): Promise<Event[]> {
     return prisma.event.findMany({
       where: { dateTime: { gte: new Date() } },
@@ -57,7 +61,10 @@ export const eventRepository = {
     return prisma.$transaction(async (transaction) => {
       const updated = await transaction.event.updateMany({
         where: { id },
-        data: { seatsAvailable: { increment: seats } }
+        data: {
+          seatsAvailable: { increment: seats },
+          totalSeats: { increment: seats }
+        }
       });
       if (updated.count !== 1) {
         return null;

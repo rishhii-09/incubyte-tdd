@@ -54,11 +54,11 @@ export function CheckoutDrawer({
       <div className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-stone-100 px-5 py-4">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-700">YOUR NEXT PLAN</p>
-            <h2 className="mt-1 font-display text-xl text-zinc-900">Secure checkout</h2>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-800">YOUR NEXT PLAN</p>
+            <h2 className="mt-1 font-display text-xl text-emerald-950">Secure checkout</h2>
           </div>
-          <span className="grid size-9 place-items-center rounded-full bg-amber-50 text-amber-700">
-            <Ticket aria-hidden="true" className="size-4" />
+          <span className="grid size-9 place-items-center rounded-full bg-emerald-50 text-emerald-800">
+            <Ticket aria-hidden="true" className="size-4" />[[[[[[[[[[[[[[[[[[[[======-------------------------------------------------------------0000098 ]]]]]]]]]]]]]]]]]]]]
           </span>
         </div>
         <div className="space-y-5 p-5">
@@ -78,11 +78,11 @@ export function CheckoutDrawer({
               <div>
                 <h3 className="font-display text-xl leading-tight text-zinc-900">{confirmation.event.name}</h3>
                 <p className="mt-2 flex items-start gap-2 text-xs leading-5 text-zinc-500">
-                  <MapPin aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-amber-700" />
+                  <MapPin aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-emerald-800" />
                   {confirmation.event.venue}
                 </p>
                 <p className="mt-1 flex items-start gap-2 text-xs leading-5 text-zinc-500">
-                  <CalendarDays aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-amber-700" />
+                  <CalendarDays aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-emerald-800" />
                   {dateLabel(confirmation.event.dateTime)}
                 </p>
               </div>
@@ -92,7 +92,7 @@ export function CheckoutDrawer({
               </div>
               <Link
                 to="/my-passes"
-                className="flex w-full items-center justify-center rounded-lg bg-zinc-900 px-4 py-3 text-sm font-bold text-white transition hover:bg-zinc-700"
+                className="flex w-full items-center justify-center rounded-lg bg-[#0F5132] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#0B3B24]"
               >
                 View My Passes
               </Link>
@@ -107,19 +107,19 @@ export function CheckoutDrawer({
                 </p>
               </div>
               {user && (
-                <div className="rounded-lg border border-stone-200 bg-stone-50 p-3">
+                <div className="rounded-lg border border-stone-200 bg-[#F7F6F2] p-3">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">ATTENDEE</p>
                   <p className="mt-2 flex items-center gap-2 text-xs font-semibold text-zinc-800">
-                    <UserRound aria-hidden="true" className="size-3.5 text-amber-700" />
+                    <UserRound aria-hidden="true" className="size-3.5 text-emerald-800" />
                     {user.name}
                   </p>
                   <p className="mt-1 flex items-center gap-2 text-xs text-zinc-500">
-                    <Mail aria-hidden="true" className="size-3.5 text-amber-700" />
+                    <Mail aria-hidden="true" className="size-3.5 text-emerald-800" />
                     {user.email}
                   </p>
                 </div>
               )}
-              <div className="flex items-center justify-between rounded-lg bg-stone-50 p-3">
+              <div className="flex items-center justify-between rounded-lg bg-[#F7F6F2] p-3">
                 <div>
                   <p className="text-xs font-semibold text-zinc-800">Tickets</p>
                   <p className="mt-0.5 text-[10px] text-zinc-400">Up to {selectedEvent.seatsAvailable} available</p>
@@ -148,12 +148,12 @@ export function CheckoutDrawer({
               </div>
               <div className="space-y-2 border-t border-dashed border-stone-200 pt-4">
                 <div className="flex justify-between gap-3 text-xs text-zinc-500">
-                  <span>Base Ticket Price × Qty</span>
+                  <span>Base Ticket</span>
                   <span>{formatINR(selectedEvent.ticketPrice)} × {tickets}</span>
                 </div>
                 <div className="flex justify-between gap-3 text-xs text-zinc-500">
                   <span>Platform Convenience Fee</span>
-                  <span className="whitespace-nowrap">₹0 (Waived)</span>
+                  <span className="whitespace-nowrap">₹0.00 (Waived)</span>
                 </div>
                 <div className="flex items-end justify-between border-t border-stone-100 pt-3">
                   <span className="text-sm font-semibold text-zinc-700">Total</span>
@@ -169,7 +169,7 @@ export function CheckoutDrawer({
                 type="button"
                 onClick={onConfirm}
                 disabled={submitting || selectedEvent.seatsAvailable === 0}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-amber-500 px-4 py-3.5 text-sm font-bold text-zinc-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-zinc-400"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F5132] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#0B3B24] disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-zinc-400"
               >
                 {submitting ? (
                   <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />

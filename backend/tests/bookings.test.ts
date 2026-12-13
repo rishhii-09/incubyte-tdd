@@ -91,6 +91,7 @@ beforeEach(async () => {
       category: "Music",
       dateTime: daysFromNow(3),
       ticketPrice: 25,
+      totalSeats: 5,
       seatsAvailable: 5
     }
   });
@@ -289,6 +290,7 @@ describe("adding event seats", () => {
     expect(response.status).toBe(200);
     const event = await prisma.event.findUnique({ where: { id: eventId } });
     expect(event?.seatsAvailable).toBe(8);
+    expect(event?.totalSeats).toBe(8);
   });
 
   it("rejects seat increases from normal users", async () => {
