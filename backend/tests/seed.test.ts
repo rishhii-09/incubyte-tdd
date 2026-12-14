@@ -205,3 +205,4 @@ it("seeds the EventDesk demo accounts and ten events idempotently", async () => 
     })
   ).resolves.toEqual({ seatsAvailable: 399, totalSeats: 400 });
 });
+
