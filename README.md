@@ -5,7 +5,7 @@ EventDesk is a full-stack event discovery and ticket-booking application for Ind
 ## Live Demo
 
 - **live URL :** https://incubyte-tdd-2.onrender.com
-  
+  **Admin** | `incubyte@gmail.com` | `tdd1234` | Access **Organizer Studio** (create events) and **Analytics & Reports** | 
 ## Table of Contents
 
 - [1. Summary](#1-summary)
