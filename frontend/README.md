@@ -27,3 +27,4 @@ The client uses `http://localhost:5000/api` by default. To use a different API U
 | `npm run lint` | Run Oxlint. |
 | `npm run preview` | Preview the production build locally. |
 
+
