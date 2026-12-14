@@ -108,7 +108,7 @@ const events = [
 ];
 
 async function main(): Promise<void> {
-  const adminPasswordHash = await hash("tdd1234", 10);
+  const adminPasswordHash = await hash("tdd123456", 10);
   const userPasswordHash = await hash("User@123", 10);
 
   await prisma.user.upsert({
@@ -161,7 +161,7 @@ async function main(): Promise<void> {
 
   console.info("Demo admin account:");
   console.info("Email: incubyte@gmail.com");
-  console.info("Password: tdd1234");
+  console.info("Password: tdd123456");
 }
 
 main()

@@ -293,7 +293,7 @@ Run `npm run seed` from `backend/` after applying migrations. The seed upserts t
 
 | Role | Email | Password |
 | --- | --- | --- |
-| `ADMIN` | `admin@eventdesk.com` | `Admin@123` |
+| `ADMIN` | `incubyte@gmail.com` | `tdd123456` |
 | `USER` | `priya@eventdesk.com` | `User@123` |
 
 The seed also upserts ten sample events across the four UI categories. Re-running it refreshes the demo account names, roles, and passwords; for existing seeded events it updates event details without resetting `seatsAvailable`. These credentials are for local development only. Users can create additional `USER` accounts through `POST /api/auth/register`.
