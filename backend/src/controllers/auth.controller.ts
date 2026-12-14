@@ -10,3 +10,4 @@ export const login: RequestHandler = async (request, response) => {
   const result = await authService.login(request.body);
   response.status(200).json(result);
 };
+
