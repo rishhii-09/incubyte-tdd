@@ -154,3 +154,4 @@ The response is `200 OK` and contains the updated event. The `seatsAvailable` va
   "seatsAvailable": 110
 }
 ```
+
