@@ -16,7 +16,10 @@ The checkout records the selected payment method locally alongside the booking r
    npm run dev
    ```
 
-The client uses `http://localhost:5000/api` by default. To use a different API URL, copy `.env.example` to `.env` and set `VITE_API_BASE_URL`.
+The client uses `http://localhost:5000/api` in local development and
+`https://incubyte-tdd-1.onrender.com/api` in production by default. To use a
+different API URL, copy `.env.example` to `.env` and set `VITE_API_BASE_URL`;
+the client adds `/api` when it is missing.
 
 ## Scripts
 

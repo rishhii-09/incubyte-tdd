@@ -23,8 +23,18 @@ function migrateLegacySession(): void {
   }
 }
 
-export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:5000/api";
+const defaultApiBaseUrl = import.meta.env.PROD
+  ? "https://incubyte-tdd-1.onrender.com/api"
+  : import.meta.env.DEV
+    ? "http://localhost:5000/api"
+    : "https://incubyte-tdd-1.onrender.com/api";
+const configuredApiBaseUrl =
+  import.meta.env.VITE_API_BASE_URL?.trim() || defaultApiBaseUrl;
+const baseUrlWithoutTrailingSlash = configuredApiBaseUrl.replace(/\/+$/, "");
+
+export const API_BASE_URL = /\/api$/i.test(baseUrlWithoutTrailingSlash)
+  ? baseUrlWithoutTrailingSlash
+  : `${baseUrlWithoutTrailingSlash}/api`;
 
 export class ApiError extends Error {
   readonly status: number;
