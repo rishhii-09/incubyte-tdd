@@ -59,7 +59,7 @@ it("seeds the EventDesk demo accounts and ten events idempotently", async () => 
   runSeed();
 
   const admin = await prisma.user.findUnique({
-    where: { email: "admin@eventdesk.com" }
+    where: { email: "incubyte@gmail.com" }
   });
   const user = await prisma.user.findUnique({
     where: { email: "priya@eventdesk.com" }
@@ -67,7 +67,7 @@ it("seeds the EventDesk demo accounts and ten events idempotently", async () => 
 
   expect(admin).not.toBeNull();
   expect(admin?.role).toBe("ADMIN");
-  expect(await compare("Admin@123", admin?.passwordHash ?? "")).toBe(true);
+  expect(await compare("tdd1234", admin?.passwordHash ?? "")).toBe(true);
   expect(user).not.toBeNull();
   expect(user?.role).toBe("USER");
   expect(await compare("User@123", user?.passwordHash ?? "")).toBe(true);

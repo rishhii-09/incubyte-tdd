@@ -108,19 +108,19 @@ const events = [
 ];
 
 async function main(): Promise<void> {
-  const adminPasswordHash = await hash("Admin@123", 10);
+  const adminPasswordHash = await hash("tdd1234", 10);
   const userPasswordHash = await hash("User@123", 10);
 
   await prisma.user.upsert({
-    where: { email: "admin@eventdesk.com" },
+    where: { email: "incubyte@gmail.com" },
     update: {
-      name: "EventDesk Admin",
+      name: "Incubyte Admin",
       passwordHash: adminPasswordHash,
       role: "ADMIN"
     },
     create: {
-      name: "EventDesk Admin",
-      email: "admin@eventdesk.com",
+      name: "Incubyte Admin",
+      email: "incubyte@gmail.com",
       passwordHash: adminPasswordHash,
       role: "ADMIN"
     }
@@ -160,8 +160,8 @@ async function main(): Promise<void> {
   }
 
   console.info("Demo admin account:");
-  console.info("Email: admin@eventdesk.com");
-  console.info("Password: Admin@123");
+  console.info("Email: incubyte@gmail.com");
+  console.info("Password: tdd1234");
 }
 
 main()

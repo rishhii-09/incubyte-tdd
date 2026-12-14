@@ -42,9 +42,9 @@ export const eventsApi = {
       id: string;
       totalPrice: number;
       tickets: number;
-    }>(`/events/${encodeURIComponent(id)}/book`, {
+    }>("/bookings", {
       method: "POST",
-      body: JSON.stringify({ tickets })
+      body: JSON.stringify({ eventId: id, tickets })
     });
   }
 };

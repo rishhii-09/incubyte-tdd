@@ -5,20 +5,18 @@ import type { EventSearchFilters } from "../repositories/event.repository";
 import type { EventInput } from "../validators/event.validators";
 
 export const eventService = {
-  async create(input: EventInput) {
-    try {
-      return await eventRepository.create({
-        ...input,
-        totalSeats: input.totalSeats ?? input.seatsAvailable
-      });
-    } catch (error) {
+  create(input: EventInput) {
+    return eventRepository.create({
+      ...input,
+      totalSeats: input.totalSeats ?? input.seatsAvailable
+    }).catch((error: unknown) => {
       throw mapPrismaError(error, {
         P2002: {
           statusCode: 409,
           message: "An event with this eventCode already exists"
         }
       });
-    }
+    });
   },
 
   listUpcoming() {
@@ -49,26 +47,24 @@ export const eventService = {
       );
     }
 
-    try {
-      return await eventRepository.update(id, { ...input, totalSeats });
-    } catch (error) {
-      throw mapPrismaError(error, {
-        P2025: { statusCode: 404, message: "Event not found" },
-        P2002: {
-          statusCode: 409,
-          message: "An event with this eventCode already exists"
-        }
+    return eventRepository
+      .update(id, { ...input, totalSeats })
+      .catch((error: unknown) => {
+        throw mapPrismaError(error, {
+          P2025: { statusCode: 404, message: "Event not found" },
+          P2002: {
+            statusCode: 409,
+            message: "An event with this eventCode already exists"
+          }
+        });
       });
-    }
   },
 
-  async delete(id: string) {
-    try {
-      return await eventRepository.delete(id);
-    } catch (error) {
+  delete(id: string) {
+    return eventRepository.delete(id).catch((error: unknown) => {
       throw mapPrismaError(error, {
         P2025: { statusCode: 404, message: "Event not found" }
       });
-    }
+    });
   }
 };

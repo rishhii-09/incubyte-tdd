@@ -6,25 +6,21 @@ import {
 } from "../validators/event.validators";
 
 export const createEvent: RequestHandler = async (request, response) => {
-  const event = await eventService.create(request.body);
-  response.status(201).json(event);
+  response.status(201).json(await eventService.create(request.body));
 };
 
 export const listUpcomingEvents: RequestHandler = async (_request, response) => {
-  const events = await eventService.listUpcoming();
-  response.status(200).json(events);
+  response.status(200).json(await eventService.listUpcoming());
 };
 
 export const searchEvents: RequestHandler = async (request, response) => {
   const filters = eventSearchSchema.parse(request.query);
-  const events = await eventService.search(filters);
-  response.status(200).json(events);
+  response.status(200).json(await eventService.search(filters));
 };
 
 export const updateEvent: RequestHandler = async (request, response) => {
   const { id } = eventIdSchema.parse(request.params);
-  const event = await eventService.update(id, request.body);
-  response.status(200).json(event);
+  response.status(200).json(await eventService.update(id, request.body));
 };
 
 export const deleteEvent: RequestHandler = async (request, response) => {

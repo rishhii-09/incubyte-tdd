@@ -140,6 +140,29 @@ describe("ticket bookings", () => {
     expect(event?.seatsAvailable).toBe(2);
   });
 
+  it("allows a regular user to book through POST /api/bookings", async () => {
+    const response = await request(app)
+      .post("/api/bookings")
+      .set("Authorization", `Bearer ${userToken}`)
+      .send({ eventId, tickets: 2 });
+
+    expect(response.status).toBe(201);
+    expect(response.body.tickets).toBe(2);
+    expect(response.body.totalPrice).toBe(50);
+    const event = await prisma.event.findUnique({ where: { id: eventId } });
+    expect(event?.seatsAvailable).toBe(3);
+  });
+
+  it("allows an admin to book through POST /api/bookings", async () => {
+    const response = await request(app)
+      .post("/api/bookings")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ eventId, tickets: 1 });
+
+    expect(response.status).toBe(201);
+    expect(response.body.tickets).toBe(1);
+  });
+
   it.each([0, -1, 1.5])(
     "rejects a booking for %p tickets",
     async (tickets) => {

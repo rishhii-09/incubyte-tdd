@@ -77,6 +77,9 @@ export function AppShell() {
           )}
           {user?.role === "ADMIN" && (
             <>
+              <p className="px-3 pb-1 pt-5 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
+                ADMIN
+              </p>
               <NavLink to="/admin" className={linkStyle}>
                 <UsersRound aria-hidden="true" className="size-4" />
                 <span className="flex-1">Organizer Studio</span>
@@ -186,14 +189,17 @@ export function AppShell() {
               </NavLink>
             )}
             {user?.role === "ADMIN" && (
-              <NavLink to="/admin" className={mobileLinkStyle}>
-                Organizer Studio
-              </NavLink>
-            )}
-            {user?.role === "ADMIN" && (
-              <NavLink to="/analytics" className={mobileLinkStyle}>
-                Analytics &amp; Reports
-              </NavLink>
+              <>
+                <span className="px-2 py-2 text-[10px] font-bold uppercase tracking-wider text-[#F08A79]">
+                  ADMIN
+                </span>
+                <NavLink to="/admin" className={mobileLinkStyle}>
+                  Organizer Studio
+                </NavLink>
+                <NavLink to="/analytics" className={mobileLinkStyle}>
+                  Analytics &amp; Reports
+                </NavLink>
+              </>
             )}
             {user && (
               <NavLink to="/settings" className={mobileLinkStyle}>

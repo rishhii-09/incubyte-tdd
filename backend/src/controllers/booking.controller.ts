@@ -5,33 +5,48 @@ import { eventIdSchema } from "../validators/event.validators";
 import { bookingIdSchema } from "../validators/booking.validators";
 import type {
   AddSeatsInput,
-  BookingTicketsInput
+  BookingTicketsInput,
+  CreateBookingInput
 } from "../validators/booking.validators";
+
+export const createBooking: RequestHandler = async (request, response) => {
+  const { eventId, tickets } = request.body as CreateBookingInput;
+  const booking = await bookingService.bookEvent(
+    eventId,
+    getAuthenticatedUser(request).id,
+    tickets
+  );
+  response.status(201).json(booking);
+};
 
 export const bookEvent: RequestHandler = async (request, response) => {
   const { id: eventId } = eventIdSchema.parse(request.params);
   const { tickets } = request.body as BookingTicketsInput;
-  const user = getAuthenticatedUser(request);
-  const booking = await bookingService.bookEvent(eventId, user.id, tickets);
+  const booking = await bookingService.bookEvent(
+    eventId,
+    getAuthenticatedUser(request).id,
+    tickets
+  );
   response.status(201).json(booking);
 };
 
 export const listMyBookings: RequestHandler = async (request, response) => {
-  const user = getAuthenticatedUser(request);
-  const bookings = await bookingService.listForUser(user.id);
-  response.status(200).json(bookings);
+  response.status(200).json(
+    await bookingService.listForUser(getAuthenticatedUser(request).id)
+  );
 };
 
 export const cancelBooking: RequestHandler = async (request, response) => {
   const { id } = bookingIdSchema.parse(request.params);
-  const user = getAuthenticatedUser(request);
-  const booking = await bookingService.cancelBooking(id, user.id);
+  const booking = await bookingService.cancelBooking(
+    id,
+    getAuthenticatedUser(request).id
+  );
   response.status(200).json(booking);
 };
 
 export const addEventSeats: RequestHandler = async (request, response) => {
   const { id: eventId } = eventIdSchema.parse(request.params);
   const { seats } = request.body as AddSeatsInput;
-  const event = await bookingService.addSeats(eventId, seats);
-  response.status(200).json(event);
+  response.status(200).json(await bookingService.addSeats(eventId, seats));
 };
