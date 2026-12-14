@@ -16,3 +16,4 @@ authRouter.post(
   validateBody(loginSchema),
   asyncHandler(login)
 );
+
